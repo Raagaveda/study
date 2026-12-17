@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STAT 503 Quest</title>
+<style>
+:root{--bg:#f4f7fb;--panel:#fff;--fg:#17202c;--muted:#566377;--line:#d9e1ec;--accent:#1f5fbf;--soft:#e6eefb;--formula:#eef2f7;--ok:#13734a;--okbg:#e5f5ed;--hot:#c2410c;--hotbg:#fdeee3;--gold:#8a6100;--goldbg:#fcf3d9}
+@media (prefers-color-scheme:dark){:root{--bg:#0e131a;--panel:#161d27;--fg:#e5eaf0;--muted:#98a4b4;--line:#283342;--accent:#74a8f5;--soft:#1a2b44;--formula:#1c2531;--ok:#5fd09c;--okbg:#12281f;--hot:#f4a26c;--hotbg:#2f2116;--gold:#e8c35a;--goldbg:#2b2411;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif;padding:0 16px 90px}
+.w{max-width:800px;margin:0 auto}
+h1{font-size:clamp(30px,6vw,44px);line-height:1.1;margin:34px 0 8px}
+h2{font-size:clamp(24px,4.5vw,32px);line-height:1.2;margin:0 0 6px}
+h3{font-size:18px;margin:22px 0 6px}
+.sub{color:var(--muted);margin:0 0 12px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+nav a{padding:6px 14px;border:1px solid var(--line);border-radius:18px;color:var(--accent);text-decoration:none;font-size:15px;background:var(--panel)}
+nav a:hover,nav a:focus-visible{border-color:var(--accent);outline:none}
+section{margin-top:56px;scroll-margin-top:12px}
+.badge{display:inline-block;font:700 12px system-ui;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 20px 16px;margin:16px 0}
+.story{background:var(--soft);border-radius:10px;padding:14px 18px;margin:14px 0}
+.story b.t{display:block;font:700 12px system-ui;letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
+.f{background:var(--formula);border-radius:6px;padding:8px 14px;margin:8px 0;font:italic 19px/1.65 "STIX Two Text",Georgia,serif;overflow-x:auto}
+.tip{background:var(--goldbg);color:var(--fg);border-left:4px solid var(--gold);border-radius:6px;padding:8px 14px;margin:12px 0}
+.tip b{color:var(--gold)}
+.lab{background:var(--panel);border:2px dashed var(--accent);border-radius:10px;padding:6px 18px 16px;margin:20px 0}
+.lab h3{margin-top:12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:8px 0}
+.row label{display:grid;gap:2px;font-size:14px;color:var(--muted);min-width:0}
+input[type=number],input[type=range]{font:16px system-ui;min-width:0}
+input[type=number]{padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);width:100px}
+input[type=range]{width:180px;max-width:100%}
+button{font:600 15px system-ui;padding:8px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+button.alt{background:transparent;color:var(--accent)}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.out{font-weight:600;color:var(--ok);margin:8px 0;min-height:1.5em;overflow-wrap:anywhere}
+svg{max-width:100%;height:auto;display:block}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+.q{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:12px 16px;margin:12px 0}
+.q .tier{font:700 11px system-ui;letter-spacing:.09em;text-transform:uppercase;border-radius:10px;padding:2px 9px;margin-right:6px}
+.t1{background:var(--okbg);color:var(--ok)}.t2{background:var(--soft);color:var(--accent)}.t3{background:var(--hotbg);color:var(--hot)}
+.q p{margin:8px 0}
+details{margin:6px 0}
+summary{cursor:pointer;color:var(--accent);font-size:15px}
+.ans{border-left:3px solid var(--ok);padding:2px 0 2px 12px;margin-top:6px}
+.done{font-size:14px;color:var(--muted);display:flex;gap:6px;align-items:center;margin-top:6px}
+.book{background:var(--goldbg);border-radius:8px;padding:10px 16px;margin:16px 0}
+.dots{display:flex;flex-wrap:wrap;gap:2px;max-width:420px;margin:8px 0}
+.dots i{width:9px;height:9px;border-radius:2px;display:block}
+.legend{font-size:14px;color:var(--muted)}
+.legend span{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 10px}
+</style></head><body><div class="w">
+
+<h1>STAT 503 Quest</h1>
+<p class="sub">Chapters 2, 3, 4, 5, 6.1–6.6, 6.8 and 7.3 of Walpole, Myers, Myers &amp; Ye (9th ed.). Every chapter starts with a real puzzle, lets you play with the idea, then moves to <b>textbook-level problems</b>: word problems, tables, Venn diagrams, multi-step Bayes, the same style as the book's Exercises. Each problem has a hint and a step-by-step answer. Try it on paper first.</p>
+<p class="sub"><b>How to use it:</b> read the story, play with the lab, do the Warm-ups, then the Textbook-level problems, then the exercises listed in the gold box at the end of each chapter. Book page numbers are book pages (PDF page = book page + 21).</p>
+<div class="card" style="padding:12px 18px"><b id="xp_t">Progress</b><div style="height:12px;background:var(--line);border-radius:6px;margin-top:8px;overflow:hidden"><div id="xp_b" style="height:100%;width:0;background:var(--ok);transition:width .3s"></div></div></div>
+<nav><a href="#ch2">Ch 2 Probability</a><a href="#ch3">Ch 3 Random variables</a><a href="#ch4">Ch 4 Expectation</a><a href="#ch5">Ch 5 Discrete</a><a href="#ch6">Ch 6 Continuous</a><a href="#ch7">7.3 MGFs</a><a href="#sheet">Cheat sheet</a></nav>
+
+<!-- ================= CHAPTER 2 ================= -->
+<section id="ch2">
+<span class="badge">Chapter 2</span><h2>Probability</h2>
+<p class="sub">How to put a number between 0 and 1 on "how likely", and update it when you learn something new.</p>
+
+<div class="story"><b class="t">The puzzle</b>A game show has 3 doors. One hides a car, two hide goats. You pick door 1. The host, who knows where the car is, opens door 3: a goat. He offers you a swap to door 2. Should you? Most people say it doesn't matter. Run the lab below, then read why it does.</div>
+
+<div class="card">
+<h3>1. Sample space and events (2.1–2.2)</h3>
+<ul>
+<li><b>Sample space S</b>: every possible outcome. <b>Event</b>: a group of outcomes you care about.</li>
+<li><b>A′</b> = not A &nbsp; <b>A ∩ B</b> = A and B &nbsp; <b>A ∪ B</b> = A or B &nbsp; <b>Mutually exclusive</b>: can't both happen.</li>
+<li>De Morgan (book p. 42): (A ∩ B)′ = A′ ∪ B′ and (A ∪ B)′ = A′ ∩ B′.</li>
+</ul>
+<h3>2. Counting (2.3)</h3>
+<div class="f">Steps: n₁ · n₂ · … · n<sub>k</sub><br>Order matters: ₙPᵣ = n!/(n−r)!<br>Order doesn't: C(n,r) = n!/[r!(n−r)!]<br>Repeats: n!/(n₁! n₂! … n<sub>k</sub>!)</div>
+<div class="tip"><b>Test:</b> swap two chosen items. Different result means permutation. Same result means combination.</div>
+<h3>3. Probability rules (2.4–2.5)</h3>
+<div class="f">Equally likely: P(A) = |A| / |S|<br>P(A ∪ B) = P(A) + P(B) − P(A ∩ B)<br>P(A′) = 1 − P(A)<br>Three events: P(A∪B∪C) = ΣP − ΣP(pairs) + P(A∩B∩C)</div>
+<h3>4. Conditional probability and independence (2.6)</h3>
+<div class="f">P(B | A) = P(A ∩ B)/P(A)<br>P(A ∩ B) = P(A) P(B | A)<br>P(A₁∩A₂∩A₃) = P(A₁) P(A₂|A₁) P(A₃|A₁∩A₂)<br>Independent ⇔ P(A ∩ B) = P(A) P(B)</div>
+<h3>5. Total probability and Bayes (2.7)</h3>
+<div class="f">P(A) = Σ P(Bᵢ) P(A | Bᵢ)<br>P(Bᵣ | A) = P(Bᵣ) P(A | Bᵣ) / Σ P(Bᵢ) P(A | Bᵢ)</div>
+<p><b>Tree method:</b> draw the first split (the Bᵢ), then the second (A or not). Multiply along each branch. Add the branches that end in A. Divide the branch you want by that total.</p>
+</div>
+
+<div class="lab"><h3>Lab 1: Monty Hall simulator</h3>
+<p>Plays the game many times. "Stay" keeps your first pick. "Switch" takes the other closed door.</p>
+<div class="row"><label>Games<input id="mh_n" type="number" value="1000" min="1" max="100000"></label><button id="mh_go">Simulate</button></div>
+<div class="out" id="mh_out">Press Simulate.</div>
+<details><summary>Why switching wins</summary><p>Your first pick is right with probability 1/3. The host's reveal doesn't change that. So the other closed door carries the remaining 2/3. Switching wins whenever your first pick was wrong, which happens 2 times in 3.</p></details></div>
+
+<div class="lab"><h3>Lab 2: Birthday paradox</h3>
+<p>How many people do you need before two probably share a birthday?</p>
+<div class="row"><label>Group size: <b id="bd_v">23</b><input id="bd_n" type="range" min="2" max="80" value="23"></label></div>
+<div class="out" id="bd_out"></div>
+<p class="legend">Uses the complement rule: P(match) = 1 − (365·364·…)/(365ⁿ).</p></div>
+
+<div class="lab"><h3>Lab 3: Bayes' rule with 1,000 people</h3>
+<p>A disease test is positive. How worried should you be? Move the sliders.</p>
+<div class="row">
+<label>Prevalence: <b id="by_pv">1</b>%<input id="by_p" type="range" min="0.1" max="30" step="0.1" value="1"></label>
+<label>Test catches sick: <b id="by_sv">95</b>%<input id="by_s" type="range" min="50" max="100" step="1" value="95"></label>
+<label>False alarm rate: <b id="by_fv">5</b>%<input id="by_f" type="range" min="0" max="30" step="0.5" value="5"></label></div>
+<div class="dots" id="by_dots" aria-hidden="true"></div>
+<div class="legend"><span style="background:#d62839"></span>sick, positive <span style="background:#f0a3ab"></span>sick, negative <span style="background:#f08a24"></span>healthy, positive <span style="background:#cfd8e3"></span>healthy, negative</div>
+<div class="out" id="by_out"></div></div>
+
+<h3>Worked example: Bayes with a tree</h3>
+<div class="card"><p>Three lines make 50%, 30% and 20% of a factory's output. Their defect rates are 1%, 2% and 3%. A part is defective. Which line made it?</p>
+<ol><li>Branches: X (0.5), Y (0.3), Z (0.2).</li>
+<li>Defective on each branch: 0.5(0.01) = 0.005, 0.3(0.02) = 0.006, 0.2(0.03) = 0.006.</li>
+<li>Total P(defective) = 0.017.</li>
+<li>P(Z | defective) = 0.006/0.017 ≈ <b>0.353</b>. P(X | defective) ≈ 0.294, P(Y | defective) ≈ 0.353.</li></ol>
+<p>Line X makes half the parts but only 29% of the defects, because it is the most careful.</p></div>
+
+<h3>Practice</h3>
+<div id="q2"></div>
+<div class="book"><b>Do in the book:</b> counting Exercises 2.21–2.31 (p. 51), probability Exercises 2.49–2.53 (p. 59), conditional probability Exercises 2.73–2.77 (p. 69), Bayes and Review Exercises (pp. 76–77).</div>
+</section>
+
+<!-- ================= CHAPTER 3 ================= -->
+<section id="ch3">
+<span class="badge">Chapter 3</span><h2>Random variables and probability distributions</h2>
+<p class="sub">Turn outcomes into numbers, then describe where the probability sits.</p>
+<div class="story"><b class="t">The puzzle</b>You roll two dice and add them. Seven comes up a lot more than twelve. Why, and can you describe the whole pattern with one table? That table is a probability distribution.</div>
+
+<div class="card">
+<ul>
+<li><b>Random variable X</b>: a rule that gives each outcome a number. <b>Discrete</b>: countable values. <b>Continuous</b>: any value in an interval.</li>
+<li><b>Discrete pmf:</b> f(x) = P(X = x). Valid when f ≥ 0 and Σf = 1. <b>CDF:</b> F(x) = P(X ≤ x).</li>
+<li><b>Continuous pdf:</b> f ≥ 0, total area 1, and P(a &lt; X &lt; b) = ∫ f dx. Single points have probability 0.</li>
+</ul>
+<div class="f">F(x) = ∫ from −∞ to x of f(t) dt, &nbsp; f(x) = F′(x)</div>
+<h3>Two variables (3.4)</h3>
+<div class="f">Joint f(x,y), total = 1<br>Marginals: g(x) = Σ<sub>y</sub> f(x,y) or ∫ f dy; &nbsp; h(y) = Σ<sub>x</sub> f(x,y) or ∫ f dx<br>Conditional: f(y|x) = f(x,y)/g(x)<br>Independent ⇔ f(x,y) = g(x)h(y) for every (x,y)</div>
+<div class="tip"><b>Tip:</b> to show dependence, one failing cell is enough. To show independence, check them all.</div>
+</div>
+
+<div class="lab"><h3>Lab 4: Sum of two dice</h3>
+<p>Roll two dice many times and watch the shape match the exact distribution (bars outline = exact).</p>
+<div class="row"><button id="d2_1">Roll 1</button><button id="d2_100">Roll 100</button><button id="d2_5000">Roll 5000</button><button class="alt" id="d2_reset">Reset</button></div>
+<svg id="d2_svg" viewBox="0 0 560 200" role="img" aria-label="Histogram of dice sums"></svg>
+<div class="out" id="d2_out"></div></div>
+
+<h3>Worked example: marginals and independence</h3>
+<div class="card"><p>f(x, y) = (x + y)/30 for x = 0,1,2,3 and y = 0,1,2.</p>
+<ol><li>g(x) = Σ<sub>y</sub> (x+y)/30 = (3x + 3)/30 = (x+1)/10.</li>
+<li>h(y) = Σ<sub>x</sub> (x+y)/30 = (6 + 4y)/30.</li>
+<li>f(0,0) = 0 but g(0)h(0) = (0.1)(0.2) = 0.02 ≠ 0, so X and Y are <b>not independent</b>.</li></ol></div>
+
+<h3>Practice</h3>
+<div id="q3"></div>
+<div class="book"><b>Do in the book:</b> Exercises on p. 91 (3.1–3.3) and p. 104 (3.4), plus Review Exercises p. 107.</div>
+</section>
+
+<!-- ================= CHAPTER 4 ================= -->
+<section id="ch4">
+<span class="badge">Chapter 4</span><h2>Mathematical expectation</h2>
+<p class="sub">The mean, the variance and covariance: three numbers that summarise a distribution.</p>
+<div class="story"><b class="t">The puzzle</b>An insurer sells a policy for $200. It pays $0 for 90% of customers, $1,000 for 8%, and $5,000 for 2%. Is this profitable? On average yes or no, and how risky is it? Expected value and variance answer both.</div>
+
+<div class="card">
+<div class="f">μ = E(X) = Σ x f(x) &nbsp; or &nbsp; ∫ x f(x) dx<br>E[g(X)] = Σ g(x) f(x)<br>σ² = E(X²) − μ², &nbsp; σ = √σ²<br>σ<sub>XY</sub> = E(XY) − μ<sub>X</sub>μ<sub>Y</sub>, &nbsp; ρ = σ<sub>XY</sub>/(σ<sub>X</sub>σ<sub>Y</sub>)</div>
+<h3>Linear combinations (4.3)</h3>
+<div class="f">E(aX + b) = aE(X) + b, &nbsp; Var(aX + b) = a²Var(X)<br>E(aX + bY) = aE(X) + bE(Y)<br>Var(aX + bY) = a²σ<sub>X</sub>² + b²σ<sub>Y</sub>² + 2ab σ<sub>XY</sub><br>(the last term is 0 when X and Y are independent)</div>
+<div class="tip"><b>Trap:</b> variances add even for X − Y. Uncertainty never cancels.</div>
+<h3>Chebyshev (4.4)</h3>
+<div class="f">P(μ − kσ &lt; X &lt; μ + kσ) ≥ 1 − 1/k²</div>
+</div>
+
+<div class="lab"><h3>Lab 5: The law of large numbers</h3>
+<p>Roll a die repeatedly. The running proportion of sixes settles toward 1/6 ≈ 0.167, the long-run average that expectation describes.</p>
+<div class="row"><button id="lln_10">Roll 10</button><button id="lln_1000">Roll 1000</button><button class="alt" id="lln_reset">Reset</button></div>
+<svg id="lln_svg" viewBox="0 0 560 170" role="img" aria-label="Running proportion of sixes"></svg>
+<div class="out" id="lln_out"></div></div>
+
+<h3>Worked example: the insurance policy</h3>
+<div class="card"><p>Payout X: 0 (0.90), 1000 (0.08), 5000 (0.02).</p>
+<ol><li>E(X) = 0 + 80 + 100 = $180. The insurer collects $200, so it gains $20 per policy on average.</li>
+<li>E(X²) = 0.08(10⁶) + 0.02(25×10⁶) = 580,000.</li>
+<li>Var = 580,000 − 180² = 547,600, so σ = $740.</li></ol>
+<p>The profit per policy is small compared with σ. It only becomes reliable over many policies, which is exactly the law of large numbers.</p></div>
+
+<h3>Practice</h3>
+<div id="q4"></div>
+<div class="book"><b>Do in the book:</b> Exercises pp. 117, 127 and 137, plus Review Exercises p. 139.</div>
+</section>
+
+<!-- ================= CHAPTER 5 ================= -->
+<section id="ch5">
+<span class="badge">Chapter 5</span><h2>Some discrete probability distributions</h2>
+<p class="sub">Five named patterns cover most counting problems. Learn to recognise them.</p>
+<div class="story"><b class="t">The puzzle</b>You guess every answer on a 10-question multiple-choice quiz with 4 options each. What's the chance of passing with 6 or more? Spoiler: about 2%. This is the binomial distribution.</div>
+
+<div class="card"><div class="tw"><table>
+<tr><th>Recognise it by</th><th>Distribution and formula</th><th>Mean, variance</th></tr>
+<tr><td>Fixed n independent yes/no trials, same p. Count the yeses.</td><td><b>Binomial</b> C(n,x)pˣqⁿ⁻ˣ</td><td>np, npq</td></tr>
+<tr><td>Several categories per trial</td><td><b>Multinomial</b> n!/(x₁!…x<sub>k</sub>!) p₁ˣ¹…p<sub>k</sub>ˣᵏ</td><td></td></tr>
+<tr><td>Draw n from a small finite pool without replacement; k "successes" among N</td><td><b>Hypergeometric</b> C(k,x)C(N−k,n−x)/C(N,n)</td><td>nk/N, [(N−n)/(N−1)] n (k/N)(1−k/N)</td></tr>
+<tr><td>Repeat until the 1st success</td><td><b>Geometric</b> pqˣ⁻¹</td><td>1/p, q/p²</td></tr>
+<tr><td>Repeat until the k-th success</td><td><b>Negative binomial</b> C(x−1,k−1)pᵏqˣ⁻ᵏ</td><td>k/p, kq/p²</td></tr>
+<tr><td>Random events per time/space at rate λ</td><td><b>Poisson</b> e<sup>−λt</sup>(λt)ˣ/x!</td><td>λt, λt</td></tr>
+</table></div>
+<div class="tip"><b>Poisson tip:</b> always rescale λ to the interval in the question. Poisson also approximates binomial when n is large and p is small, with μ = np.</div></div>
+
+<div class="lab"><h3>Lab 6: Binomial explorer</h3>
+<p>Change n and p. The curve is the normal approximation from section 6.5. It fits well when np and nq are both at least 5.</p>
+<div class="row"><label>n: <b id="bn_nv">20</b><input id="bn_n" type="range" min="1" max="60" value="20"></label><label>p: <b id="bn_pv">0.30</b><input id="bn_p" type="range" min="0.01" max="0.99" step="0.01" value="0.3"></label></div>
+<svg id="bn_svg" viewBox="0 0 560 200" role="img" aria-label="Binomial bars with normal curve"></svg>
+<div class="out" id="bn_out"></div></div>
+
+<h3>Worked example: which distribution?</h3>
+<div class="card"><p>A lot of 40 components has 3 defectives. You test 5. P(at least one defective)?</p>
+<ol><li>Draw without replacement from a small pool: hypergeometric, N = 40, k = 3, n = 5.</li>
+<li>P(none) = C(37,5)/C(40,5) = 435,897/658,008 ≈ 0.662.</li>
+<li>P(at least one) = 1 − 0.662 = <b>0.338</b>.</li></ol></div>
+
+<h3>Practice</h3>
+<div id="q5"></div>
+<div class="book"><b>Do in the book:</b> Exercises pp. 150, 157 and 164, plus Review Exercises p. 166.</div>
+</section>
+
+<!-- ================= CHAPTER 6 ================= -->
+<section id="ch6">
+<span class="badge">Chapter 6</span><h2>Some continuous probability distributions</h2>
+<p class="sub">Sections 6.1–6.6 and 6.8. The normal distribution is the star.</p>
+<div class="story"><b class="t">The puzzle</b>A battery's life is normal with mean 800 hours and σ = 40. A company wants to guarantee a replacement if a battery dies early, but only 2% of batteries should ever qualify. Where do you set the guarantee? You need to run the normal curve backward.</div>
+
+<div class="card">
+<h3>6.1 Uniform</h3><div class="f">f = 1/(B−A) on [A,B]; &nbsp; μ = (A+B)/2, σ² = (B−A)²/12</div>
+<h3>6.2–6.4 Normal</h3>
+<div class="f">z = (x − μ)/σ &nbsp; and &nbsp; x = μ + zσ</div>
+<ul><li>Symmetric bell centred at μ. About 68%, 95% and 99.7% within 1, 2 and 3σ.</li>
+<li>Table gives P(Z &lt; z). Use P(Z &gt; z) = 1 − P(Z &lt; z) and P(Z &lt; −z) = 1 − P(Z &lt; z).</li>
+<li>Handy: 1.28 (90th percentile), 1.645 (95th), 1.96 (97.5th), 2.33 (99th), 2.576 (99.5th).</li></ul>
+<h3>6.5 Normal approximation to binomial</h3>
+<div class="f">μ = np, σ = √(npq)<br>P(X ≤ x) ≈ P(Z &lt; (x + 0.5 − np)/σ) &nbsp;&nbsp; P(X ≥ x) ≈ P(Z &gt; (x − 0.5 − np)/σ)</div>
+<h3>6.6 Gamma and exponential</h3>
+<div class="f">Γ(α) = ∫₀^∞ xᵅ⁻¹e⁻ˣdx, &nbsp; Γ(n) = (n−1)!, &nbsp; Γ(½) = √π<br>Gamma: xᵅ⁻¹e<sup>−x/β</sup>/(βᵅΓ(α)), &nbsp; μ = αβ, σ² = αβ²<br>Exponential (α = 1): (1/β)e<sup>−x/β</sup>, &nbsp; μ = β, σ² = β², &nbsp; P(X &gt; t) = e<sup>−t/β</sup></div>
+<p>Exponential = waiting time for the next Poisson event (β = 1/λ). Gamma = waiting time for the α-th event. The exponential is <b>memoryless</b>.</p>
+<h3>6.8 Beta (values in 0 to 1)</h3>
+<div class="f">Γ(α+β)/[Γ(α)Γ(β)] · xᵅ⁻¹(1−x)ᵝ⁻¹; &nbsp; μ = α/(α+β), &nbsp; σ² = αβ/[(α+β)²(α+β+1)]</div>
+</div>
+
+<div class="lab"><h3>Lab 7: Normal curve area</h3>
+<p>Set μ and σ, then choose a range. The shaded area is the probability.</p>
+<div class="row"><label>μ<input id="nm_mu" type="number" value="800"></label><label>σ<input id="nm_sd" type="number" value="40" min="0.01"></label><label>from a<input id="nm_a" type="number" value="760"></label><label>to b<input id="nm_b" type="number" value="840"></label></div>
+<svg id="nm_svg" viewBox="0 0 560 190" role="img" aria-label="Normal curve with shaded area"></svg>
+<div class="out" id="nm_out"></div></div>
+
+<h3>Worked example: running the table backward</h3>
+<div class="card"><p>Battery life is normal, μ = 800, σ = 40. Set the guarantee so 2% of batteries qualify.</p>
+<ol><li>We need the x with P(X &lt; x) = 0.02.</li>
+<li>Table: P(Z &lt; z) = 0.02 gives z ≈ −2.05.</li>
+<li>x = 800 + (−2.05)(40) = <b>718 hours</b>.</li></ol></div>
+
+<h3>Practice</h3>
+<div id="q6"></div>
+<div class="book"><b>Do in the book:</b> Exercises pp. 185, 193 and 206, plus Review Exercises p. 207. Use Table A.3 at the back for the z-values.</div>
+</section>
+
+<!-- ================= 7.3 ================= -->
+<section id="ch7">
+<span class="badge">Section 7.3</span><h2>Moments and moment-generating functions</h2>
+<p class="sub">One function that remembers every moment of a distribution.</p>
+<div class="story"><b class="t">The puzzle</b>You're handed M(t) = e<sup>4t + 8t²</sup>. No formula for f(x), no name. Can you say what distribution it is, and its mean and variance? With the table below you can, in seconds.</div>
+<div class="card">
+<div class="f">μ′<sub>r</sub> = E(Xʳ) &nbsp; &nbsp; M<sub>X</sub>(t) = E(e<sup>tX</sup>)<br>M′(0) = E(X), &nbsp; M″(0) = E(X²), &nbsp; Var(X) = M″(0) − [M′(0)]²</div>
+<ul><li><b>Uniqueness:</b> same MGF means same distribution.</li>
+<li>M<sub>aX+b</sub>(t) = e<sup>bt</sup> M<sub>X</sub>(at).</li>
+<li><b>Independent sums:</b> M<sub>X+Y</sub>(t) = M<sub>X</sub>(t) · M<sub>Y</sub>(t).</li></ul>
+<div class="tw"><table><tr><th>Distribution</th><th>M(t)</th></tr>
+<tr><td>Binomial(n, p)</td><td>(peᵗ + q)ⁿ</td></tr>
+<tr><td>Poisson(μ)</td><td>exp[μ(eᵗ − 1)]</td></tr>
+<tr><td>Normal(μ, σ²)</td><td>exp(μt + σ²t²/2)</td></tr>
+<tr><td>Exponential(β)</td><td>(1 − βt)⁻¹</td></tr>
+<tr><td>Gamma(α, β)</td><td>(1 − βt)<sup>−α</sup></td></tr></table></div></div>
+
+<div class="card"><h3>Worked example: mean and variance from an MGF</h3>
+<p>M(t) = 0.2 + 0.5eᵗ + 0.3e²ᵗ.</p>
+<ol><li>M′(t) = 0.5eᵗ + 0.6e²ᵗ, so E(X) = M′(0) = 1.1.</li>
+<li>M″(t) = 0.5eᵗ + 1.2e²ᵗ, so E(X²) = M″(0) = 1.7.</li>
+<li>Var = 1.7 − 1.21 = <b>0.49</b>.</li></ol>
+<p>Reading the coefficients, X takes values 0, 1, 2 with probabilities 0.2, 0.5, 0.3.</p></div>
+
+<h3>Practice</h3>
+<div id="q7"></div>
+<div class="book"><b>Do in the book:</b> Exercises on p. 222.</div>
+</section>
+
+<section id="sheet">
+<h2>Cheat sheet</h2>
+<div class="card"><div class="tw"><table>
+<tr><th>Distribution</th><th>Mean</th><th>Variance</th></tr>
+<tr><td>Binomial</td><td>np</td><td>npq</td></tr>
+<tr><td>Hypergeometric</td><td>nk/N</td><td>[(N−n)/(N−1)] n (k/N)(1−k/N)</td></tr>
+<tr><td>Geometric</td><td>1/p</td><td>(1−p)/p²</td></tr>
+<tr><td>Negative binomial</td><td>k/p</td><td>k(1−p)/p²</td></tr>
+<tr><td>Poisson</td><td>λt</td><td>λt</td></tr>
+<tr><td>Uniform</td><td>(A+B)/2</td><td>(B−A)²/12</td></tr>
+<tr><td>Normal</td><td>μ</td><td>σ²</td></tr>
+<tr><td>Exponential</td><td>β</td><td>β²</td></tr>
+<tr><td>Gamma</td><td>αβ</td><td>αβ²</td></tr>
+<tr><td>Beta</td><td>α/(α+β)</td><td>αβ/[(α+β)²(α+β+1)]</td></tr></table></div></div>
+</section>
+</div>
+
+<script>
+/* ---------- helpers ---------- */
+function $(id){return document.getElementById(id)}
+function erf(x){var s=x<0?-1:1;x=Math.abs(x);var t=1/(1+0.3275911*x);return s*(1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x))}
+function Phi(z){return 0.5*(1+erf(z/Math.SQRT2))}
+function lg(n){var s=0;for(var i=2;i<=n;i++)s+=Math.log(i);return s}
+function binom(n,p,k){if(p<=0)return k===0?1:0;if(p>=1)return k===n?1:0;return Math.exp(lg(n)-lg(k)-lg(n-k)+k*Math.log(p)+(n-k)*Math.log(1-p))}
+
+/* ---------- question bank ---------- */
+var Q={
+q2:[
+["t1","How many arrangements are there of all the letters in MISSISSIPPI?","Four I's, four S's, two P's and one M: use the repeats formula.","11!/(4!·4!·2!·1!) = 39,916,800/1,152 = <b>34,650</b>."],
+["t1","A phone store offers 5 models, 3 storage sizes, 4 colours, and a case or no case. How many different purchases are possible?","Multiplication rule: independent choices multiply.","5 × 3 × 4 × 2 = <b>120</b>."],
+["t1","Draw 3 cards from a deck without replacement. What is P(all hearts)?","Product rule: each draw leaves one fewer heart and one fewer card.","(13/52)(12/51)(11/50) = 1716/132,600 = <b>11/850 ≈ 0.0129</b>."],
+["t2","A committee of 4 is chosen at random from 6 men and 5 women. What is P(exactly 2 women)?","Count favourable committees: choose 2 of the women and 2 of the men.","Favourable: C(5,2)·C(6,2) = 10 × 15 = 150. Total: C(11,4) = 330. P = 150/330 = <b>5/11 ≈ 0.455</b>."],
+["t2","Of 100 students, 60 study maths, 45 study physics and 25 study both. Find (a) P(maths or physics), (b) P(neither), (c) P(physics only).","Draw a Venn diagram. Fill the overlap (25) first, then each outside part.","(a) 60 + 45 − 25 = 80, so <b>0.80</b>. (b) 1 − 0.80 = <b>0.20</b>. (c) 45 − 25 = 20, so <b>0.20</b>."],
+["t2","150 people are classified by age and drink. Under 30: 30 coffee, 40 tea. 30 or over: 50 coffee, 30 tea. Find (a) P(coffee | 30 or over), (b) P(under 30 | tea), (c) are 'under 30' and 'coffee' independent?","Conditional probability shrinks the table to one row or column.","(a) 50/80 = <b>0.625</b>. (b) 40/70 = <b>4/7 ≈ 0.571</b>. (c) P(under 30) = 70/150 = 0.467, P(coffee) = 80/150 = 0.533, product 0.249; P(both) = 30/150 = 0.2. Not equal, so <b>not independent</b>."],
+["t2","Three production lines X, Y, Z make 50%, 30% and 20% of the output, with defect rates 1%, 2% and 3%. A part is found defective. (a) P(defective)? (b) P(it came from Z)?","Total probability for (a), then Bayes for (b).","(a) 0.5(0.01)+0.3(0.02)+0.2(0.03) = <b>0.017</b>. (b) 0.006/0.017 = <b>6/17 ≈ 0.353</b>."],
+["t2","A diagnostic test detects a disease in 95% of sick people and gives a false alarm for 5% of healthy people. 1% of the population is sick. A person tests positive. Find P(sick | positive).","Total P(positive) first, then divide the sick-and-positive branch by it.","P(+) = 0.01(0.95) + 0.99(0.05) = 0.059. P(sick | +) = 0.0095/0.059 ≈ <b>0.161</b>. Use Lab 3 to confirm."],
+["t3","In a group of 23 people, what is the probability that at least two share a birthday? Assume 365 equally likely days.","Complement: P(all different) = (365/365)(364/365)(363/365)…","P(all different) = 365·364·…·343/365²³ ≈ 0.493. So P(match) ≈ <b>0.507</b>. Slide Lab 2 to 23."],
+["t3","A bag has 3 red and 2 blue balls. You draw two without replacement. (a) P(second is red)? (b) P(first was red | second is red)?","For (a) split on the colour of the first ball. For (b) use Bayes or the product rule.","(a) (3/5)(2/4) + (2/5)(3/4) = 6/20 + 6/20 = <b>3/5</b>. (b) P(R₁∩R₂)/P(R₂) = (6/20)/(3/5) = <b>1/2</b>."]
+],
+q3:[
+["t1","f(x) = c(x² + 4) for x = 0, 1, 2, 3. Find c and P(X ≥ 2).","Σf must be 1. Compute x² + 4 for each x and add.","Values 4, 5, 8, 13 sum to 30, so <b>c = 1/30</b>. P(X ≥ 2) = (8+13)/30 = <b>0.7</b>."],
+["t1","f(x) = kx² for 0 &lt; x &lt; 3. Find k and P(1 &lt; X &lt; 2).","∫ over the whole range must equal 1.","∫₀³ kx² dx = 9k = 1, so <b>k = 1/9</b>. P = (2³ − 1³)/27 = <b>7/27 ≈ 0.259</b>."],
+["t2","X has density e⁻ˣ for x &gt; 0. Find F(x) and P(X &gt; 2).","Integrate from 0 to x. The complement of F gives the tail.","F(x) = 1 − e⁻ˣ. P(X &gt; 2) = 1 − F(2) = <b>e⁻² ≈ 0.135</b>."],
+["t2","f(x, y) = (x + y)/30 for x = 0..3, y = 0..2. Find the marginals, P(X ≤ 1) and f(y | x = 1).","Sum over the other variable. Conditional = joint ÷ marginal.","g(x) = (x+1)/10, h(y) = (6+4y)/30. P(X ≤ 1) = 0.1 + 0.2 = <b>0.3</b>. f(y | x=1) = [(1+y)/30]/(6/30) = <b>(1+y)/6</b> for y = 0, 1, 2."],
+["t2","f(x, y) = 4xy for 0 &lt; x &lt; 1, 0 &lt; y &lt; 1. Find g(x), h(y), decide independence and compute P(X &lt; 0.5, Y &lt; 0.5).","Integrate out one variable at a time. Independent means the joint factors.","g(x) = 2x, h(y) = 2y; g·h = 4xy = f, so <b>independent</b>. P = (∫₀^.5 2x dx)(∫₀^.5 2y dy) = 0.25 × 0.25 = <b>1/16</b>."],
+["t3","Two fair dice are rolled. X = sum. Write the pmf and find P(X is a prime number).","Count ways: P(sum = s) = (6 − |s − 7|)/36. Primes: 2, 3, 5, 7, 11.","Ways: 1+2+4+6+2 = 15, so P = <b>15/36 = 5/12 ≈ 0.417</b>."]
+],
+q4:[
+["t1","A fair die is rolled. Find E(X) and Var(X).","Var = E(X²) − μ².","E(X) = 3.5. E(X²) = 91/6. Var = 91/6 − 12.25 = <b>35/12 ≈ 2.92</b>."],
+["t1","f(x) = 3x² on (0, 1). Find E(X) and Var(X).","Integrate x·f and x²·f.","E(X) = ∫3x³ = <b>3/4</b>. E(X²) = ∫3x⁴ = 3/5. Var = 3/5 − 9/16 = <b>3/80 = 0.0375</b>."],
+["t2","An insurer pays $0 (90%), $1,000 (8%), $5,000 (2%). What premium makes the policy fair, and what is the standard deviation of the payout?","Fair premium = E(X).","E = 80 + 100 = <b>$180</b>. E(X²) = 580,000, Var = 547,600, σ = <b>$740</b>."],
+["t2","X has mean 10, variance 4. Y has mean 20, variance 9. Cov(X, Y) = −3. For W = 3X + 2Y find E(W), Var(W) and ρ.","Include the covariance term: 2ab·σ<sub>XY</sub>.","E(W) = 30 + 40 = <b>70</b>. Var(W) = 9(4) + 4(9) + 2(3)(2)(−3) = 36 + 36 − 36 = <b>36</b>. ρ = −3/(2·3) = <b>−0.5</b>."],
+["t2","A bulb's lifetime has mean 1000 hours and σ = 50. Using Chebyshev, (a) bound P(900 &lt; X &lt; 1100). (b) Find an interval around the mean that contains at least 96% of lifetimes.","900 to 1100 is μ ± kσ for what k? For (b) solve 1 − 1/k² = 0.96.","(a) k = 2, so at least <b>0.75</b>. (b) 1 − 1/k² = 0.96 gives k = 5, so <b>750 to 1250 hours</b>."],
+["t3","X and Y are independent with variances 4 and 9. Find Var(2X − 3Y + 5).","Constants don't add variance; coefficients get squared.","4(4) + 9(9) = 16 + 81 = <b>97</b>. The sign of −3 disappears when squared."]
+],
+q5:[
+["t1","A student guesses all 10 questions of a 4-option multiple-choice quiz. Find P(exactly 3 correct), the mean and the variance.","Binomial with n = 10, p = 0.25.","C(10,3)(0.25)³(0.75)⁷ = 120(0.015625)(0.13348) ≈ <b>0.250</b>. Mean 2.5, variance <b>1.875</b>."],
+["t2","Same quiz: find P(6 or more correct).","Sum x = 6..10, or use binomial tables.","0.0162 + 0.0031 + 0.0004 + 0.00003 + 0.000001 ≈ <b>0.0197</b>, about 2%."],
+["t2","A lot of 40 components has 3 defectives. 5 are inspected. Find P(at least one defective) and the expected number of defectives found.","Hypergeometric, N = 40, k = 3, n = 5. Use the complement.","P(none) = C(37,5)/C(40,5) = 0.6624, so P(≥1) = <b>0.338</b>. Mean = 5(3)/40 = <b>0.375</b>."],
+["t2","Each unit fails inspection with probability 0.1. (a) P(the 3rd failure is on the 10th unit)? (b) Expected number of units to see 3 failures?","Negative binomial with k = 3, p = 0.1, x = 10.","(a) C(9,2)(0.1)³(0.9)⁷ = 36(0.001)(0.4783) ≈ <b>0.0172</b>. (b) k/p = <b>30</b>."],
+["t2","A call succeeds with p = 0.3. (a) P(first success on the 5th call)? (b) P(more than 3 calls are needed)?","Geometric. 'More than 3 calls' means the first three all failed.","(a) 0.3(0.7)⁴ = <b>0.0720</b>. (b) 0.7³ = <b>0.343</b>."],
+["t2","A server gets 2 requests per minute on average (Poisson). (a) P(at least 3 in one minute)? (b) In 5 minutes, find the mean and variance.","λt = 2 for (a); use the complement. For (b) rescale λt.","(a) 1 − e⁻²(1 + 2 + 2) = 1 − 5e⁻² = <b>0.323</b>. (b) λt = 10, so mean = variance = <b>10</b>."],
+["t2","A bag has 50% red, 30% blue and 20% green balls. Draw 5 with replacement. P(2 red, 2 blue, 1 green)?","Multinomial.","5!/(2!2!1!) × 0.5² × 0.3² × 0.2 = 30 × 0.0045 = <b>0.135</b>."],
+["t3","A batch has n = 200 items, each defective with p = 0.01. Use the Poisson approximation to find P(exactly 3 defective), then compare with the exact binomial value.","μ = np = 2.","Poisson: e⁻²·2³/3! = <b>0.1804</b>. Exact binomial: C(200,3)(0.01)³(0.99)¹⁹⁷ ≈ 0.1814. Very close."]
+],
+q6:[
+["t1","A lab time is uniform on [0, 8] minutes. Find P(2 &lt; X &lt; 5), the mean and the variance.","The density is 1/8 everywhere.","P = 3/8 = <b>0.375</b>. Mean = <b>4</b>. Variance = 64/12 = <b>5.33</b>."],
+["t1","Battery life is normal, μ = 800, σ = 40. Find P(X &lt; 750), P(X &gt; 850) and P(760 &lt; X &lt; 840).","Convert to z first.","z = −1.25 gives <b>0.1056</b>. z = 1.25 gives 1 − 0.8944 = <b>0.1056</b>. z from −1 to 1 gives <b>0.6826</b>."],
+["t2","Same batteries. The warranty should replace only the shortest-lived 2%. Find the cutoff.","Find z with area 0.02 on the left, then x = μ + zσ.","z = −2.05, so x = 800 − 2.05(40) = <b>718 hours</b>."],
+["t2","A bottling machine has σ = 0.5 oz. Find the mean setting so that 99% of bottles contain at least 16 oz.","P(X &lt; 16) = 0.01 gives z = −2.33.","(16 − μ)/0.5 = −2.33, so <b>μ = 17.165 oz</b>."],
+["t2","A coin-like process: n = 400, p = 0.2. Use the normal approximation to find P(X ≥ 90).","μ = 80, σ = 8. Continuity correction: use 89.5.","z = (89.5 − 80)/8 = 1.19. P(Z &gt; 1.19) = 1 − 0.8830 = <b>0.117</b>."],
+["t2","A component's life is exponential with mean 3 years. (a) P(lasts more than 5 years)? (b) Given it has lasted 2 years, P(it lasts at least 3 more)?","Memoryless property for (b).","(a) e<sup>−5/3</sup> = <b>0.189</b>. (b) P(X &gt; 3) = e⁻¹ = <b>0.368</b>. Past survival doesn't matter."],
+["t2","Customers arrive as a Poisson process at 2 per hour. The time until the 3rd customer is gamma. Give α, β, the mean and the variance of the wait. Also compute Γ(5/2).","β = 1/λ.","α = 3, β = 0.5. Mean = <b>1.5 hours</b>, variance = <b>0.75</b>. Γ(5/2) = (3/2)(1/2)√π = <b>1.329</b>."],
+["t2","X ~ Beta(3, 2). Write f(x), find P(X &lt; 0.5), the mean and the variance.","Γ(5)/[Γ(3)Γ(2)] = 24/2 = 12.","f(x) = 12x²(1 − x). P = 12(0.125/3 − 0.0625/4) = <b>0.3125</b>. Mean = <b>0.6</b>, variance = 6/(25·6) = <b>0.04</b>."],
+["t3","Heights are normal with μ = 170 cm, σ = 10 cm. A door is designed so that 99% of people fit. How high must it be (to the nearest cm)? What fraction of people are taller than 190 cm?","z = 2.33 for the 99th percentile.","170 + 2.33(10) = <b>193 cm</b>. z = 2 gives P(X &gt; 190) = 1 − 0.9772 = <b>0.0228</b>."]
+],
+q7:[
+["t1","M(t) = e<sup>3(eᵗ − 1)</sup>. Identify the distribution and give its mean and variance.","Compare with the table.","<b>Poisson</b> with μ = 3: mean 3, variance 3."],
+["t1","M(t) = e<sup>4t + 8t²</sup>. Identify the distribution, mean and variance.","Normal: exp(μt + σ²t²/2).","μ = 4 and σ²/2 = 8, so σ² = 16. <b>Normal(4, 16)</b>: mean 4, variance 16."],
+["t2","M(t) = (1 − 3t)⁻². Identify it and find the mean and variance.","Gamma is (1 − βt)<sup>−α</sup>.","<b>Gamma</b> with α = 2, β = 3. Mean = αβ = 6, variance = αβ² = 18."],
+["t2","Derive E(X) and Var(X) for the binomial from M(t) = (peᵗ + q)ⁿ.","Differentiate twice, then set t = 0 and use p + q = 1.","M′(0) = n(1)ⁿ⁻¹p = <b>np</b>. M″(0) = n(n−1)p² + np. Var = n(n−1)p² + np − n²p² = np − np² = <b>npq</b>."],
+["t2","X ~ Normal(2, 9) and Y ~ Normal(3, 16) are independent. Use MGFs to find the distribution of X + Y.","Multiply the two MGFs.","exp(2t + 4.5t²)·exp(3t + 8t²) = exp(5t + 12.5t²). That is <b>Normal(5, 25)</b>."],
+["t3","X ~ Poisson(2), Y ~ Poisson(3), independent. Find P(X + Y = 4).","Sums of independent Poissons are Poisson.","X + Y ~ Poisson(5). P(4) = e⁻⁵5⁴/4! = <b>0.1755</b>."]
+]
+};
+function esc(){}
+function renderQ(id,key){
+  var box=$(id),h='';
+  var names={t1:'Warm-up',t2:'Textbook level',t3:'Challenge'};
+  Q[key].forEach(function(r,i){
+    var k=key+'_'+i,ck='';
+    try{ck=localStorage.getItem(k)==='1'?' checked':''}catch(e){}
+    h+='<div class="q"><span class="tier '+r[0]+'">'+names[r[0]]+'</span><b>'+(i+1)+'.</b><p>'+r[1]+'</p>'+
+    '<details><summary>Hint</summary><p>'+r[2]+'</p></details>'+
+    '<details><summary>Show full answer</summary><div class="ans">'+r[3]+'</div></details>'+
+    '<label class="done"><input type="checkbox" data-k="'+k+'"'+ck+'> I solved it</label></div>';
+  });
+  box.innerHTML=h;
+}
+renderQ('q2','q2');renderQ('q3','q3');renderQ('q4','q4');renderQ('q5','q5');renderQ('q6','q6');renderQ('q7','q7');
+function xp(){var all=document.querySelectorAll('input[data-k]'),d=0;all.forEach(function(c){if(c.checked)d++});var n=all.length,r=['Beginner','Counter','Probabilist','Distribution hunter','Expectation master','STAT 503 ready'],lv=Math.min(5,Math.floor(d/n*5.99));$('xp_t').textContent='Rank: '+r[lv]+'  ('+d+' of '+n+' problems solved)';$('xp_b').style.width=(100*d/n)+'%'}
+document.addEventListener('change',function(e){var k=e.target.getAttribute&&e.target.getAttribute('data-k');if(k){try{localStorage.setItem(k,e.target.checked?'1':'0')}catch(x){}xp()}});xp();
+
+/* ---------- Lab 1 Monty Hall ---------- */
+$('mh_go').onclick=function(){
+  var n=Math.max(1,Math.min(100000,parseInt($('mh_n').value)||1000)),stay=0,sw=0;
+  for(var i=0;i<n;i++){var car=Math.floor(Math.random()*3);if(car===0)stay++;else sw++}
+  $('mh_out').textContent='Stay won '+stay+' of '+n+' ('+(100*stay/n).toFixed(1)+'%). Switch won '+sw+' of '+n+' ('+(100*sw/n).toFixed(1)+'%).';
+};
+/* ---------- Lab 2 birthday ---------- */
+function bd(){var n=+$('bd_n').value,p=1;for(var i=0;i<n;i++)p*=(365-i)/365;$('bd_v').textContent=n;$('bd_out').textContent='P(at least two share a birthday) = '+(100*(1-p)).toFixed(1)+'%'}
+$('bd_n').oninput=bd;bd();
+/* ---------- Lab 3 Bayes ---------- */
+function by(){
+  var pv=+$('by_p').value/100,s=+$('by_s').value/100,f=+$('by_f').value/100;
+  $('by_pv').textContent=(pv*100).toFixed(1);$('by_sv').textContent=(s*100).toFixed(0);$('by_fv').textContent=(f*100).toFixed(1);
+  var sick=1000*pv,tp=sick*s,fn=sick-tp,fp=(1000-sick)*f,tn=1000-sick-fp;
+  var cols=['#d62839','#f0a3ab','#f08a24','#cfd8e3'],cnt=[tp,fn,fp,tn].map(Math.round),h='';
+  for(var c=0;c<4;c++)for(var i=0;i<cnt[c];i++)h+='<i style="background:'+cols[c]+'"></i>';
+  $('by_dots').innerHTML=h;
+  var post=tp/(tp+fp);
+  $('by_out').textContent='Of 1,000 people: '+tp.toFixed(1)+' sick and positive, '+fp.toFixed(1)+' healthy and positive. P(sick | positive) = '+(100*post).toFixed(1)+'%';
+}
+['by_p','by_s','by_f'].forEach(function(id){$(id).oninput=by});by();
+/* ---------- Lab 4 two dice ---------- */
+var d2=new Array(13).fill(0),d2n=0;
+function d2draw(){
+  var W=560,H=200,pad=28,bw=(W-2*pad)/11,max=0,i;
+  for(i=2;i<=12;i++){max=Math.max(max,d2[i]/(d2n||1),(6-Math.abs(i-7))/36)}
+  max*=1.15;var s='';
+  for(i=2;i<=12;i++){
+    var x=pad+(i-2)*bw,hh=(d2[i]/(d2n||1))/max*(H-40),ex=(6-Math.abs(i-7))/36/max*(H-40);
+    s+='<rect x="'+(x+3)+'" y="'+(H-20-hh)+'" width="'+(bw-6)+'" height="'+hh+'" fill="#1f5fbf" opacity=".75"/>';
+    s+='<rect x="'+(x+3)+'" y="'+(H-20-ex)+'" width="'+(bw-6)+'" height="'+ex+'" fill="none" stroke="#c2410c" stroke-width="2"/>';
+    s+='<text x="'+(x+bw/2)+'" y="'+(H-5)+'" text-anchor="middle" font-size="12" fill="currentColor">'+i+'</text>';
+  }
+  $('d2_svg').innerHTML=s;
+  $('d2_out').textContent=d2n?('Rolls: '+d2n+'. P(sum = 7) so far: '+(100*d2[7]/d2n).toFixed(1)+'% (exact 16.7%).'):'Press Roll.';
+}
+function d2roll(k){for(var j=0;j<k;j++){d2[Math.ceil(Math.random()*6)+Math.ceil(Math.random()*6)]++;d2n++}d2draw()}
+$('d2_1').onclick=function(){d2roll(1)};$('d2_100').onclick=function(){d2roll(100)};$('d2_5000').onclick=function(){d2roll(5000)};
+$('d2_reset').onclick=function(){d2=new Array(13).fill(0);d2n=0;d2draw()};d2draw();
+/* ---------- Lab 5 LLN ---------- */
+var ll={n:0,six:0,h:[]};
+function lldraw(){
+  var W=560,H=170,px=30,py=14,s='',y1=H-20-(1/6)*(H-40)/0.5;
+  s+='<line x1="'+px+'" x2="'+(W-8)+'" y1="'+y1+'" y2="'+y1+'" stroke="#c2410c" stroke-dasharray="5 4"/>';
+  s+='<text x="'+(W-8)+'" y="'+(y1-4)+'" text-anchor="end" font-size="12" fill="#c2410c">1/6</text>';
+  if(ll.h.length>1){var pts=ll.h.map(function(v,i){return (px+i/(ll.h.length-1)*(W-px-8)).toFixed(1)+','+(H-20-Math.min(v,0.5)/0.5*(H-40)).toFixed(1)}).join(' ');s+='<polyline fill="none" stroke="#1f5fbf" stroke-width="2" points="'+pts+'"/>'}
+  s+='<text x="4" y="'+(H-20)+'" font-size="11" fill="currentColor">0</text><text x="4" y="'+(py+10)+'" font-size="11" fill="currentColor">.5</text>';
+  $('lln_svg').innerHTML=s;
+  $('lln_out').textContent=ll.n?('After '+ll.n+' rolls: '+ll.six+' sixes, proportion '+(ll.six/ll.n).toFixed(3)+' (long-run 0.167).'):'Press Roll.';
+}
+function llroll(k){for(var i=0;i<k;i++){ll.n++;if(Math.random()<1/6)ll.six++;ll.h.push(ll.six/ll.n)}lldraw()}
+$('lln_10').onclick=function(){llroll(10)};$('lln_1000').onclick=function(){llroll(1000)};$('lln_reset').onclick=function(){ll={n:0,six:0,h:[]};lldraw()};lldraw();
+/* ---------- Lab 6 binomial ---------- */
+function bnd(){
+  var n=+$('bn_n').value,p=+$('bn_p').value;$('bn_nv').textContent=n;$('bn_pv').textContent=p.toFixed(2);
+  var W=560,H=200,pad=24,bw=(W-2*pad)/(n+1),pm=[],mx=0,k;
+  for(k=0;k<=n;k++){pm.push(binom(n,p,k));mx=Math.max(mx,pm[k])}
+  var mu=n*p,sd=Math.sqrt(n*p*(1-p));
+  mx=Math.max(mx,sd>0?1/(sd*Math.sqrt(2*Math.PI)):0)*1.1;
+  var s='';
+  for(k=0;k<=n;k++){var hh=pm[k]/mx*(H-40);s+='<rect x="'+(pad+k*bw+1)+'" y="'+(H-20-hh)+'" width="'+Math.max(1,bw-2)+'" height="'+hh+'" fill="#1f5fbf" opacity=".75"/>'}
+  var pts=[];for(var j=0;j<=200;j++){var x=-0.5+(n+1)*j/200,d=Math.exp(-(x-mu)*(x-mu)/(2*sd*sd))/(sd*Math.sqrt(2*Math.PI));pts.push((pad+(x+0.5)*bw).toFixed(1)+','+(H-20-d/mx*(H-40)).toFixed(1))}
+  s+='<polyline fill="none" stroke="#c2410c" stroke-width="2" points="'+pts.join(' ')+'"/>';
+  var step=n>30?5:1;for(k=0;k<=n;k+=step)s+='<text x="'+(pad+k*bw+bw/2)+'" y="'+(H-5)+'" text-anchor="middle" font-size="11" fill="currentColor">'+k+'</text>';
+  $('bn_svg').innerHTML=s;
+  $('bn_out').textContent='mean np = '+mu.toFixed(2)+', σ = √(npq) = '+sd.toFixed(2)+(n*p>=5&&n*(1-p)>=5?'. np and nq are both ≥ 5, so the normal fit is good.':'. np or nq is below 5, so the normal fit is poor.');
+}
+$('bn_n').oninput=bnd;$('bn_p').oninput=bnd;bnd();
+/* ---------- Lab 7 normal ---------- */
+function nmd(){
+  var mu=parseFloat($('nm_mu').value),sd=parseFloat($('nm_sd').value),a=parseFloat($('nm_a').value),b=parseFloat($('nm_b').value);
+  if(!(sd>0)||isNaN(mu)||isNaN(a)||isNaN(b)){$('nm_out').textContent='Enter σ > 0 and numbers for μ, a, b.';return}
+  if(a>b){var t=a;a=b;b=t}
+  var W=560,H=190,lo=mu-4*sd,hi=mu+4*sd,pk=1/(sd*Math.sqrt(2*Math.PI));
+  function X(x){return 20+(x-lo)/(hi-lo)*(W-40)}function Y(d){return H-24-d/pk*(H-50)}
+  function den(x){return Math.exp(-(x-mu)*(x-mu)/(2*sd*sd))*pk}
+  var s='',c=[],sh=[X(Math.max(a,lo))+','+Y(0)],i,x;
+  for(i=0;i<=200;i++){x=lo+(hi-lo)*i/200;c.push(X(x).toFixed(1)+','+Y(den(x)).toFixed(1));if(x>=a&&x<=b)sh.push(X(x).toFixed(1)+','+Y(den(x)).toFixed(1))}
+  sh.push(X(Math.min(b,hi))+','+Y(0));
+  s+='<polygon points="'+sh.join(' ')+'" fill="#1f5fbf" opacity=".35"/>';
+  s+='<polyline fill="none" stroke="currentColor" stroke-width="2" points="'+c.join(' ')+'"/>';
+  s+='<line x1="20" x2="'+(W-20)+'" y1="'+Y(0)+'" y2="'+Y(0)+'" stroke="currentColor"/>';
+  for(var k=-3;k<=3;k++)s+='<text x="'+X(mu+k*sd)+'" y="'+(H-6)+'" text-anchor="middle" font-size="11" fill="currentColor">'+(mu+k*sd).toFixed(sd<1?2:0)+'</text>';
+  $('nm_svg').innerHTML=s;
+  var za=(a-mu)/sd,zb=(b-mu)/sd;
+  $('nm_out').textContent='z from '+za.toFixed(2)+' to '+zb.toFixed(2)+'.  P(a < X < b) = '+Phi(zb).toFixed(4)+' − '+Phi(za).toFixed(4)+' = '+(Phi(zb)-Phi(za)).toFixed(4);
+}
+['nm_mu','nm_sd','nm_a','nm_b'].forEach(function(id){$(id).oninput=nmd});nmd();
+</script></body></html>
