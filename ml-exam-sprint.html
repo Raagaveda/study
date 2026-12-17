@@ -1,0 +1,679 @@
+<title>ML exam sprint</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Interactive study guide for a university machine learning course, lectures 1 to 18. Has a two-day schedule with checkboxes, concept summaries, every solved problem from the slides, hands-on labs for K-Means, KNN, DBSCAN, hierarchical clustering, entropy and Gini, PCA and regression, a quiz, and a list of mistakes found in the slides. Light and dark themes.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: sticky tab bar over a single column of cards; labs are two-column on wide screens, stacked on phones. */
+:root{
+  --bg:#f3f5f9; --surface:#ffffff; --ink:#121b2e; --muted:#566280; --line:#d9dfeb;
+  --accent:#1f5fd1; --accent-ink:#ffffff; --soft:#e8eefb; --mark:#ffe27a; --mark-ink:#3a2f00;
+  --good:#137a4b; --bad:#c0392b; --k1:#1f5fd1; --k2:#d9531e; --k3:#12906b; --k0:#8a93a8;
+  --display:"Space Grotesk","Helvetica Neue",Arial,sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1422; --surface:#161e31; --ink:#e8ecf6; --muted:#9aa6c0; --line:#26314a;
+    --accent:#6fa0ff; --accent-ink:#0e1422; --soft:#1b2640; --mark:#6b5a12; --mark-ink:#fff3c4;
+    --good:#4cc38a; --bad:#ff7b6b; --k1:#6fa0ff; --k2:#ff9261; --k3:#4cc3a0; --k0:#7a859e; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1422; --surface:#161e31; --ink:#e8ecf6; --muted:#9aa6c0; --line:#26314a;
+  --accent:#6fa0ff; --accent-ink:#0e1422; --soft:#1b2640; --mark:#6b5a12; --mark-ink:#fff3c4;
+  --good:#4cc38a; --bad:#ff7b6b; --k1:#6fa0ff; --k2:#ff9261; --k3:#4cc3a0; --k0:#7a859e; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+.wrap{max-width:980px;margin:0 auto}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.2;margin:0}
+h1{font-size:clamp(1.9rem,5vw,2.8rem);letter-spacing:-.02em}
+h2{font-size:1.45rem;margin-bottom:.6rem}
+h3{font-size:1.05rem}
+p{margin:.4em 0}
+code,.mono{font-family:var(--mono);font-size:.88em}
+.hero{padding:28px 0 18px;display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+.hero p{color:var(--muted);max-width:46ch;margin:.5rem 0 0}
+.hl{background:var(--mark);color:var(--mark-ink);padding:0 .25em;border-radius:3px}
+.meter{min-width:220px;flex:1 1 220px;max-width:320px}
+.meter b{font-family:var(--mono);font-size:.8rem;color:var(--muted);font-weight:400;display:flex;justify-content:space-between}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);border-bottom:1px solid var(--line);
+  display:flex;gap:6px;overflow-x:auto;padding:8px 0;margin-bottom:20px}
+nav a{white-space:nowrap;text-decoration:none;color:var(--muted);padding:7px 14px;border-radius:99px;font-weight:500;border:1px solid transparent}
+nav a:hover{color:var(--ink)}
+nav a[aria-current="page"]{background:var(--accent);color:var(--accent-ink)}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+section.tab{display:none}
+section.tab.on{display:block}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px;min-width:0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.muted{color:var(--muted)}
+.tag{font-family:var(--mono);font-size:.72rem;background:var(--soft);color:var(--accent);padding:2px 8px;border-radius:99px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:.86rem;background:var(--soft);border-radius:8px;padding:8px 10px;margin:8px 0;overflow-x:auto;white-space:pre}
+button,.btn{font:inherit;font-weight:500;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:7px 14px}
+button.ghost{background:transparent;color:var(--accent)}
+button:disabled{opacity:.5;cursor:default}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px;max-width:100%}
+input[type=number]{width:5.2em;font-family:var(--mono)}
+input[type=range]{padding:0;width:100%;accent-color:var(--accent)}
+label{font-size:.85rem;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;margin:10px 0}
+.row>div{min-width:0}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;font-family:var(--mono);font-size:.82rem;min-width:100%}
+th,td{border-bottom:1px solid var(--line);padding:5px 10px;text-align:right;white-space:nowrap}
+th{color:var(--muted);font-weight:600}
+th:first-child,td:first-child{text-align:left}
+tr.hit td{background:var(--soft)}
+td.k1{color:var(--k1);font-weight:600}td.k2{color:var(--k2);font-weight:600}td.k3{color:var(--k3);font-weight:600}td.k0{color:var(--k0)}
+.out{font-family:var(--mono);font-size:.86rem;background:var(--soft);border-radius:8px;padding:10px 12px;margin-top:10px;min-height:2.4em;overflow-x:auto}
+.out div{white-space:pre-wrap}
+.good{color:var(--good);font-weight:600}.bad{color:var(--bad);font-weight:600}
+svg text{fill:var(--muted);font-family:var(--mono);font-size:10px}
+svg .ax{stroke:var(--line);stroke-width:1}
+details{border:1px solid var(--line);border-radius:10px;background:var(--surface);margin-bottom:10px;min-width:0}
+details>summary{cursor:pointer;padding:12px 14px;font-weight:600;list-style:none;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"+";font-family:var(--mono);color:var(--accent);width:1ch}
+details[open]>summary::before{content:"\2212"}
+details>.body{padding:2px 16px 14px;overflow-x:auto}
+details details{background:var(--bg)}
+.body ul{padding-left:1.2em;margin:.4em 0}
+.body li{margin:.2em 0}
+.day{display:grid;gap:8px}
+.slot{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.slot input{width:20px;height:20px;margin-top:2px;accent-color:var(--accent)}
+.slot.done{opacity:.6}.slot.done .st{text-decoration:line-through}
+.slot .time{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+.opt{display:block;width:100%;text-align:left;background:var(--surface);color:var(--ink);border:1px solid var(--line);margin:6px 0}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.right{border-color:var(--good);background:var(--soft)}
+.opt.wrong{border-color:var(--bad)}
+.trap{border-left:4px solid var(--bad)}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.filters button{padding:4px 12px;font-size:.85rem}
+.filters button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+footer{color:var(--muted);font-size:.82rem;margin-top:30px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+<header class="hero">
+  <div>
+    <h1>ML exam sprint<span class="hl">1&ndash;18</span></h1>
+    <p>Two days, eighteen lectures. Built from your slides and the course folder. Every solved problem is here, plus labs you can poke at.</p>
+  </div>
+  <div class="meter"><b><span>Schedule done</span><span id="pct">0%</span></b><div class="bar"><i id="barfill"></i></div></div>
+</header>
+<nav id="tabs" aria-label="Sections">
+  <a href="#plan">Plan</a><a href="#concepts">Concepts</a><a href="#problems">Problems</a><a href="#lab">Labs</a><a href="#quiz">Quiz</a><a href="#traps">Slide errors</a>
+</nav>
+
+<section class="tab" id="plan"></section>
+<section class="tab" id="concepts"></section>
+<section class="tab" id="problems"></section>
+
+<section class="tab" id="lab">
+  <p class="muted">Change the numbers and watch the answer move. The defaults are the examples from your slides.</p>
+
+  <div class="card" id="lab-km">
+    <h2>K-Means, one step at a time <span class="tag">L11</span></h2>
+    <p class="muted">Customer segmentation example, K=2. Pick starting centroids, then press Next. It alternates assign and update until nothing moves.</p>
+    <div class="row">
+      <div><label for="km-a">Centroid 1</label><br><select id="km-a"></select></div>
+      <div><label for="km-b">Centroid 2</label><br><select id="km-b"></select></div>
+      <button id="km-next">Next step</button><button id="km-reset" class="ghost">Reset</button>
+    </div>
+    <div class="grid2">
+      <svg id="km-svg" viewBox="0 0 320 220" role="img" aria-label="Scatter plot of customers by age and amount"></svg>
+      <div class="tablewrap"><table id="km-table"></table></div>
+    </div>
+    <div class="out" id="km-out"></div>
+  </div>
+
+  <div class="card" id="lab-knn">
+    <h2>KNN vote <span class="tag">L8</span></h2>
+    <p class="muted">Five students with (Maths, CS) marks and a Pass/Fail result. Classify a new student.</p>
+    <div class="row">
+      <div><label for="knn-m">Maths</label><br><input id="knn-m" type="number" value="6"></div>
+      <div><label for="knn-c">CS</label><br><input id="knn-c" type="number" value="8"></div>
+      <div style="flex:1 1 160px"><label for="knn-k">K = <span id="knn-kv">3</span></label><input id="knn-k" type="range" min="1" max="5" value="3"></div>
+    </div>
+    <div class="tablewrap"><table id="knn-table"></table></div>
+    <div class="out" id="knn-out"></div>
+  </div>
+
+  <div class="card" id="lab-dbscan">
+    <h2>DBSCAN <span class="tag">L14</span></h2>
+    <p class="muted">12 points from the slide. Core means more than minPts points inside eps (itself included). The slide labels match eps about 1.9 and minPts 3.</p>
+    <div class="row">
+      <div style="flex:1 1 200px"><label for="db-e">eps = <span id="db-ev">1.9</span></label><input id="db-e" type="range" min="0.5" max="3.2" step="0.05" value="1.9"></div>
+      <div style="flex:1 1 200px"><label for="db-m">minPts = <span id="db-mv">3</span></label><input id="db-m" type="range" min="1" max="6" step="1" value="3"></div>
+    </div>
+    <svg id="db-svg" viewBox="0 0 360 260" role="img" aria-label="DBSCAN scatter of twelve points"></svg>
+    <div class="out" id="db-out"></div>
+    <p class="muted" style="font-size:.85rem">Filled circle: core. Ring: border. Cross: noise. Colour is the cluster.</p>
+  </div>
+
+  <div class="card" id="lab-hc">
+    <h2>Agglomerative clustering <span class="tag">L13</span></h2>
+    <p class="muted">1-D points 18, 22, 25, 27, 42, 43. Single linkage uses the smallest gap between clusters, complete the largest, average the mean.</p>
+    <div class="row"><div><label for="hc-l">Linkage</label><br><select id="hc-l"><option value="single">Single (min)</option><option value="complete">Complete (max)</option><option value="average">Average</option></select></div></div>
+    <div class="out" id="hc-out"></div>
+  </div>
+
+  <div class="card" id="lab-ent">
+    <h2>Entropy, Gini, information gain <span class="tag">L9 &middot; L10</span></h2>
+    <p class="muted">Enter class counts. The defaults are PlayTennis (9 yes, 5 no) split on Outlook.</p>
+    <div class="row">
+      <div><b class="mono">Parent</b><br><label>yes</label> <input id="e-p1" type="number" min="0" value="9"> <label>no</label> <input id="e-p0" type="number" min="0" value="5"></div>
+    </div>
+    <div class="row">
+      <div><b class="mono">Child A</b><br><label>yes</label> <input id="e-a1" type="number" min="0" value="2"> <label>no</label> <input id="e-a0" type="number" min="0" value="3"></div>
+      <div><b class="mono">Child B</b><br><label>yes</label> <input id="e-b1" type="number" min="0" value="4"> <label>no</label> <input id="e-b0" type="number" min="0" value="0"></div>
+      <div><b class="mono">Child C</b><br><label>yes</label> <input id="e-c1" type="number" min="0" value="3"> <label>no</label> <input id="e-c0" type="number" min="0" value="2"></div>
+    </div>
+    <div class="out" id="ent-out"></div>
+  </div>
+
+  <div class="card" id="lab-cm">
+    <h2>Confusion matrix metrics <span class="tag">L8 &middot; L16</span></h2>
+    <div class="row">
+      <div><label for="c-tp">TP</label><br><input id="c-tp" type="number" min="0" value="6"></div>
+      <div><label for="c-fn">FN</label><br><input id="c-fn" type="number" min="0" value="1"></div>
+      <div><label for="c-fp">FP</label><br><input id="c-fp" type="number" min="0" value="2"></div>
+      <div><label for="c-tn">TN</label><br><input id="c-tn" type="number" min="0" value="11"></div>
+    </div>
+    <div class="out" id="cm-out"></div>
+  </div>
+
+  <div class="card" id="lab-reg">
+    <h2>Least squares line <span class="tag">L5 &middot; L7</span></h2>
+    <p class="muted">One <code>x,y</code> pair per line. Default is the pizza example (diameter, price).</p>
+    <div class="row">
+      <div style="flex:1 1 180px"><label for="r-data">Points</label><br><textarea id="r-data" rows="5" style="width:100%;font-family:var(--mono)">8,10
+10,13
+12,16</textarea></div>
+      <div><label for="r-x">Predict at x</label><br><input id="r-x" type="number" value="14"></div>
+    </div>
+    <div class="out" id="reg-out"></div>
+  </div>
+
+  <div class="card" id="lab-pca">
+    <h2>PCA on two features <span class="tag">L15</span></h2>
+    <p class="muted">One <code>x1,x2</code> pair per line (uses n&minus;1 covariance). Default is the slide data.</p>
+    <div class="row"><div style="flex:1 1 180px"><label for="p-data">Points</label><br><textarea id="p-data" rows="5" style="width:100%;font-family:var(--mono)">5,10
+3,7
+10,15
+2,4</textarea></div></div>
+    <div class="out" id="pca-out"></div>
+  </div>
+</section>
+
+<section class="tab" id="quiz">
+  <div class="card">
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <h2 style="margin:0">Quick quiz</h2>
+      <span class="mono" id="qz-score"></span>
+    </div>
+    <div id="qz-body"></div>
+  </div>
+</section>
+
+<section class="tab" id="traps">
+  <p class="muted">The agents re-did every calculation. These are the places where the slides disagree with the maths. If a question copies the slide, you will need to decide which one to follow.</p>
+  <div id="trap-list"></div>
+</section>
+
+<footer>Source: Machine Learning with Python course folder, lectures 1&ndash;18, syllabus, PRML (Bishop) as the text. Slides are handwritten scans, so numbers were re-verified by recomputing. Not read: the Murphy and Jordan books.</footer>
+</div>
+
+<script>
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const el=(t,a={},h='')=>{const e=document.createElement(t);for(const k in a)e.setAttribute(k,a[k]);e.innerHTML=h;return e};
+const f=(x,d=2)=>Number.isFinite(x)?(+x.toFixed(d)).toString():'n/a';
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const log2=x=>x>0?Math.log2(x):0;
+
+/* ---------- schedule ---------- */
+const PLAN=[
+ {day:'Day 1',sub:'Supervised learning, lectures 1 to 10',slots:[
+  ['1h30','L1 to L4, files 5 and 6','Read the Concepts tab for L1 to L4 and L6. Know supervised, unsupervised, semi-supervised, RL, and the metrics list.'],
+  ['2h','L5, L7 regression','Do problems L5-1, L5-2, L7-1, L7-2 by hand. Then play with the least squares lab.'],
+  ['1h30','L8 KNN, SVM, metrics','Do the KNN, confusion matrix and one-vs-rest problems. Learn margin, support vectors, kernels.'],
+  ['1h30','L9 logistic and ID3','Sigmoid, odds, MLE. Compute entropy 0.940 and the gains yourself. Use the entropy lab.'],
+  ['1h30','L10 Gini, overfitting, pruning, boosting','Do the four Gini problems. Memorise pre-pruning vs post-pruning and the two post-pruning moves.'],
+  ['45m','Day 1 quiz and review','Take the quiz. Re-do anything you missed without looking.']]},
+ {day:'Day 2',sub:'Unsupervised learning, features and ensembles, lectures 11 to 18',slots:[
+  ['1h30','L11 K-Means, L12 K-Medoids','Run the K-Means lab with the default start, then again from C3 and C6. Do the PAM swap by hand and learn why the swap was rejected.'],
+  ['1h30','L13 hierarchical, L14 DBSCAN','Build the single linkage table yourself. Move eps and minPts in the DBSCAN lab until you can predict the labels.'],
+  ['1h15','L15 PCA','Steps in order: centre, covariance, eigenvalues, eigenvectors, project. Check variance explained = 99%.'],
+  ['1h','L16 validity indices','Formulas: Davies-Bouldin (low is good), Dunn (high is good), silhouette (b minus a over max). Internal vs external.'],
+  ['1h15','L17 feature selection','Filter, wrapper, embedded. SFS, SBS, plus-l minus-r, floating, branch and bound. Know the monotonicity condition.'],
+  ['1h','L18 ensembles','Voting, bagging, random forest, boosting, stacking. One line each on what changes: variance, bias, or the combiner.'],
+  ['1h','Final pass','Slide errors tab, then the whole quiz again. Write one page of formulas from memory.']]}
+];
+function renderPlan(){
+  const root=$('#plan');let saved={};try{saved=JSON.parse(store.get('mlsprint-plan')||'{}')}catch(e){}
+  let total=0,done=0;
+  PLAN.forEach((d,di)=>{
+    const card=el('div',{class:'card'},`<h2>${d.day}</h2><p class="muted">${d.sub}</p>`);
+    const box=el('div',{class:'day'});
+    d.slots.forEach((s,si)=>{
+      const id=`d${di}s${si}`;total++;if(saved[id])done++;
+      const row=el('label',{class:'slot'+(saved[id]?' done':''),for:id},
+        `<input type="checkbox" id="${id}" ${saved[id]?'checked':''}><div><div class="st"><b>${s[1]}</b> <span class="time">${s[0]}</span></div><div class="muted">${s[2]}</div></div>`);
+      row.querySelector('input').addEventListener('change',e=>{saved[id]=e.target.checked;store.set('mlsprint-plan',JSON.stringify(saved));row.classList.toggle('done',e.target.checked);upd()});
+      box.append(row);
+    });
+    card.append(box);root.append(card);
+  });
+  const tips=el('div',{class:'card'},`<h2>If time runs short</h2><ul><li>Hand-calculation marks are the cheapest: entropy and gain, Gini, K-Means, single linkage, DBSCAN labels, PCA, confusion matrix.</li><li>Learn the formulas on the Concepts tab as a list, then test them in Labs.</li><li>Use the slides as the source. Bishop only fills gaps: regression 3.1, classification 4.1 and 4.3, K-Means 9.1, PCA 12.1, ensembles 14.2 and 14.3.</li></ul>`);
+  root.append(tips);
+  function upd(){let n=0;for(const k in saved)if(saved[k])n++;const p=Math.round(100*n/total);$('#pct').textContent=p+'%';$('#barfill').style.width=p+'%'}
+  upd();
+}
+
+/* ---------- concepts ---------- */
+const LEC=[
+ {n:'1',t:'Introduction to ML',d:1,b:[
+  'AI contains ML, which contains deep learning, which contains generative AI.',
+  'Pipeline: preprocessing, feature selection, model training, evaluation.',
+  'Supervised: labelled pairs (x, y). Classification has discrete y, regression has continuous y.',
+  'Unsupervised: only x. Clustering assigns each x to one of k groups.',
+  'Semi-supervised: a few labels, many unlabelled points. Reinforcement: an agent learns a policy from rewards and penalties.',
+  'Batch learning trains on all data at once. Online learning updates as data arrives.'],
+  f:['Accuracy = correct predictions / all test cases']},
+ {n:'2 and 3',t:'Regression, classification, backward elimination',d:1,b:[
+  'Overfitting means high variance. Underfitting means high bias.',
+  'Models: linear, polynomial, logistic (Bernoulli target, logit link), Lasso (L1), Ridge, tree and forest regression, SVR.',
+  'Regression metrics: MAE, MSE, RMSE (same unit as target), R squared (1 is perfect), adjusted R squared.',
+  'Classification kinds: binary, multi-class, multi-label (several labels at once), imbalanced.',
+  'Linear classifiers: logistic regression, linear SVM, perceptron. Non-linear: kNN, kernel SVM, naive Bayes, trees, ensembles, multi-layer networks.',
+  'Backward elimination: SL = 0.05, fit all predictors, drop the one with the highest p-value if p is above SL, refit, repeat.'],
+  f:['Precision = TP/(TP+FP)   Recall = TP/(TP+FN)','F1 = 2PR/(P+R)','Adjusted R2 = 1 - (1-R2)(n-1)/(n-p-1)']},
+ {n:'4',t:'Unsupervised learning',d:1,b:[
+  'Three families: clustering, association rules, dimensionality reduction.',
+  'Clustering types: exclusive, overlapping (soft), hierarchical, probabilistic. Algorithms: K-Means, hierarchical, DBSCAN, mean-shift, spectral.',
+  'Internal evaluation: inertia (WCSS), silhouette, Davies-Bouldin. External: ARI, NMI.',
+  'Association rules (market basket): Apriori, FP-Growth, Eclat. Slides do not define support, confidence, lift.',
+  'Dimensionality reduction: PCA, LDA, NMF, LLE, Isomap.',
+  'Weak spots: no ground truth, hard to interpret, sensitive to noise and to k.']},
+ {n:'5 and 6',t:'Simple regression, ML overview',d:1,b:[
+  'Model Y = b0 + b1 X + error. Error has mean 0, variance sigma squared, and is normal.',
+  'Least squares picks b0 and b1 that minimise the sum of squared residuals.',
+  'Samuel (1959): learning without being explicitly programmed. Process: acquire data, prepare, model, report.'],
+  f:['b1 = sum (Xi - Xbar)(Yi - Ybar) / sum (Xi - Xbar)^2','b0 = Ybar - b1 Xbar','residual e = y - yhat   SSE = sum e^2']},
+ {n:'7',t:'Linear regression (pizza)',d:1,b:[
+  'Slope is the change in y per unit x. Intercept is y at x = 0.',
+  'Assumptions: linearity, constant error variance (homoscedasticity), normal errors, no multicollinearity, no autocorrelation, additivity.',
+  'Weak spots: sensitive to outliers, can overfit.'],
+  f:['yhat = theta0 + theta1 x1 + ... + thetan xn','m = sum (X-Xbar)(Y-Ybar) / sum (X-Xbar)^2   b = Ybar - m Xbar']},
+ {n:'8',t:'Supervised learning, KNN, SVM',d:1,b:[
+  'Split data about 70 percent train and 30 percent test.',
+  'One-vs-rest: N classes need N classifiers. One-vs-one: N(N-1)/2 classifiers, majority vote.',
+  'KNN has no training phase. Pick K, measure distance, take the K nearest, majority class wins. K=5 is a common default. K=1 is noisy.',
+  'SVM: maximum-margin hyperplane. Support vectors are the points closest to the boundary. Kernel trick maps to a higher dimension. Soft margin allows some mistakes.',
+  'SVM pros: accurate in high dimensions, uses few points. Cons: slow on large data, poor with overlapping classes.',
+  'FP is a Type I error. FN is a Type II error.'],
+  f:['d = sqrt((x2-x1)^2 + (y2-y1)^2)','Accuracy = (TP+TN)/(TP+TN+FP+FN)   Error = 1 - Accuracy']},
+ {n:'9',t:'Logistic regression, MLE, ID3',d:1,b:[
+  'Logistic regression models the log-odds as linear and outputs a probability. Threshold is usually 0.5.',
+  'MLE for coin tosses: the best theta is heads / n.',
+  'ID3: at each node pick the attribute with the highest information gain, split, recurse until pure or out of attributes.',
+  'Trees are easy to read and handle mixed data. They overfit, change a lot with small data changes, and are greedy.'],
+  f:['p = 1/(1+e^-(b0+b1 x))   odds = p/(1-p) = e^(b0+b1 x)','Entropy H = - sum p log2 p','Gain(S,A) = H(S) - sum |Sv|/|S| H(Sv)']},
+ {n:'10',t:'Gini, overfitting, pruning, boosting',d:1,b:[
+  'Entropy 0 and Gini 0 both mean a pure node. Two-class maximum: entropy 1, Gini 0.5.',
+  'Pick the split with the lowest weighted child impurity. A single child can be worse than the parent while the weighted result still improves.',
+  'Overfitting: training accuracy keeps rising with tree size while test accuracy peaks then falls.',
+  'Pre-pruning stops growth early (risk: features that matter only together). Post-pruning grows fully then cuts: subtree replacement and subtree raising.',
+  'Missing values: use a surrogate split on another variable.',
+  'Boosting builds a strong learner from weak ones in sequence, each focusing on earlier mistakes. AdaBoost, Gradient Boosting, XGBoost.'],
+  f:['Gini = sum p(1-p) = 1 - sum p^2   (two classes: 2p(1-p))','Weighted Gini = sum (ni/n) Gini_i']},
+ {n:'11',t:'K-Means',d:2,b:[
+  'Pick K. Pick K starting centroids. Assign each point to the nearest centroid. Recompute each centroid as the mean. Repeat until nothing changes.',
+  'Hard assignment. Fuzzy C-Means is the soft version.',
+  'Pros: simple, fast, scales. Cons: sensitive to outliers, K must be chosen (elbow method), struggles in high dimensions.',
+  'Raw distance is dominated by the larger-scaled feature (amount beats age in the example).'],
+  f:['J = sum over clusters sum over x in Cj ||x - mu_j||^2','mu_j = mean of members of Cj']},
+ {n:'12',t:'K-Medoids (PAM)',d:2,b:[
+  'Centres are real data points (medoids). More robust to outliers than K-Means.',
+  'Pick k medoids. Assign points. Try swapping a medoid with a non-medoid. Keep the swap only if total cost drops (S below 0).',
+  'Variants: PAM, CLARA, CLARANS. PAM is fine for small data, poor at scale.',
+  'Uses Manhattan distance on the slides.'],
+  f:['d = |x1-x2| + |y1-y2|','S = cost(new) - cost(old). Accept if S < 0']},
+ {n:'13',t:'Hierarchical clustering',d:2,b:[
+  'No k up front. Output is a dendrogram. Merge height is the distance between merged clusters. Cut at a height to get k clusters.',
+  'Agglomerative (AGNES): start with singletons, merge the closest pair, update the matrix, repeat.',
+  'Divisive (DIANA): start with one cluster, peel off the most dissimilar point, repeat. Split the cluster with the largest diameter next.',
+  'Linkage: single uses the minimum cross distance, complete the maximum, average the mean.'],
+  f:['Single linkage: D(A,B) = min d(a,b)','DIANA splinter test: avg dist to own group minus avg dist to splinter. Move the point if positive.']},
+ {n:'14',t:'DBSCAN',d:2,b:[
+  'Inputs: eps (radius) and minPts. Finds arbitrary shapes, marks outliers as noise, no k needed.',
+  'Core point: more than minPts points inside eps. Border point: not core but within eps of a core point. Noise: neither.',
+  'Directly reachable: within eps of a core point. Reachable: a chain of directly reachable steps.',
+  'Weak spots: choosing eps and minPts, clusters of very different densities, border points can fall in two clusters.']},
+ {n:'15',t:'PCA',d:2,b:[
+  'Curse of dimensionality: points get sparse and distances look alike.',
+  'Feature selection keeps a subset. Feature extraction (PCA) builds new features.',
+  'PCA steps: standardise, covariance matrix, eigenvalues and eigenvectors, keep the top ones, project.',
+  'Captured variance plus reconstruction error equals total variance, so maximising one minimises the other.'],
+  f:['Cov = [[Var x1, Cov],[Cov, Var x2]], divide by n-1','det(C - lambda I) = 0   (C - lambda I) u = 0','Variance explained = lambda1 / sum lambda']},
+ {n:'16',t:'Cluster validity indices',d:2,b:[
+  'Internal indices use only the data: compactness (cohesion) and separation. External indices compare to labels or another clustering.',
+  'Davies-Bouldin: lower is better. Dunn: higher is better. Silhouette: higher is better, range -1 to 1.',
+  'External: Jaccard, Rand index, precision, recall, F1, NMI, purity.',
+  'Use them to compare algorithms and to pick k.'],
+  f:['DB = (1/k) sum_i max_j (D(Xi)+D(Xj)) / d(Xi,Xj)','Dunn = min separation / max diameter','S(i) = (b - a) / max(a, b)   a = within, b = nearest other cluster','Jaccard = |A and B| / |A or B|','Rand = (A + D) / (A + B + C + D)   (pairs: same-same, same-diff, diff-same, diff-diff)']},
+ {n:'17',t:'Feature selection',d:2,b:[
+  'Filter: score features alone (information gain, chi-square, Fisher, correlation, variance threshold, mutual information). Fast, ignores feature interactions.',
+  'Wrapper: train the model on candidate subsets. Accurate but slow and prone to overfit.',
+  'Embedded: selection inside training (Lasso, Elastic Net, tree importances).',
+  'SFS starts empty and adds the best feature. SBS starts full and removes. Bidirectional runs both. Plus-l minus-r adds l then removes r. Floating search can undo earlier choices.',
+  'Branch and bound finds the optimum if J is monotone: adding features never lowers J. Prune nodes below the best bound.',
+  'Beam search keeps the best w states. Width 1 is SFS, unlimited is exhaustive.',
+  'Genetic algorithm: a chromosome is a bit string, 1 means feature kept.'],
+  f:['Chi-square = sum (O - E)^2 / E','Dispersion ratio = AM / GM (at least 1)','VarianceThreshold on a 0/1 feature: var = p(1-p)']},
+ {n:'18',t:'Ensemble models',d:2,b:[
+  'Voting: majority vote for classes, average for regression.',
+  'Bagging: bootstrap samples, one model each, combine. Cuts variance, fights overfitting. Usually trees.',
+  'Random forest: many trees on bootstrap samples with random features, then averaged.',
+  'Boosting: models in series, each fixing the last one\'s errors. Builds a strong learner from weak ones.',
+  'Stacking (blending): level-0 model outputs become the training data for a level-1 meta-model that learns how to combine.']}
+];
+function renderConcepts(){
+  const root=$('#concepts');
+  root.append(el('div',{class:'filters',role:'group','aria-label':'Filter by day'},
+    '<button data-d="0" aria-pressed="true">All</button><button data-d="1" aria-pressed="false" class="ghost">Day 1 (L1 to L10)</button><button data-d="2" aria-pressed="false" class="ghost">Day 2 (L11 to L18)</button>'));
+  const list=el('div');root.append(list);
+  LEC.forEach(l=>{
+    const d=el('details',{'data-day':l.d});
+    d.innerHTML=`<summary><span class="tag">L${l.n}</span> ${l.t}</summary><div class="body"><ul>${l.b.map(x=>`<li>${x}</li>`).join('')}</ul>${(l.f||[]).map(x=>`<div class="formula">${x}</div>`).join('')}</div>`;
+    list.append(d);
+  });
+  root.querySelector('.filters').addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    root.querySelectorAll('.filters button').forEach(x=>{x.setAttribute('aria-pressed',x===b);x.classList.toggle('ghost',x!==b)});
+    const v=+b.dataset.d;list.querySelectorAll('details').forEach(x=>x.hidden=v&&+x.dataset.day!==v);
+  });
+}
+
+/* ---------- problems ---------- */
+const PROB=[
+ {l:5,id:'L5-1',t:'Predict from a fitted line',q:'Fitted line is yhat = a + bX with a = 10, b = 7. What is yhat at X = 10?',a:'yhat = 10 + 7(10) = <b>80</b>.<br><span class="bad">Slide error:</span> it says 45, which is the value at X = 5.'},
+ {l:5,id:'L5-2',t:'Ice cream sales regression',q:'X = temperature, Y = sales (21 days):<br><span class="mono">63:1.52 70:1.68 73:1.80 75:2.05 80:2.36 82:2.25 85:2.68 88:2.90 90:3.14 91:3.06 92:3.24 75:1.92 98:3.40 100:3.28 92:3.17 87:2.83 84:2.58 88:2.86 80:2.26 82:2.14 76:1.98</span><br>Find the least squares line.',
+  a:'n = 21, sum X = 1751, sum Y = 53.10, Xbar = 83.381, Ybar = 2.5286.<br>Sxy = 104.631, Sxx = 1722.952.<br>b1 = 104.631 / 1722.952 = <b>0.06073</b>. b0 = 2.5286 &minus; 0.06073 &times; 83.381 = <b>&minus;2.535</b>.<br>yhat = &minus;2.535 + 0.06073 X. SSE = 0.4056, R&sup2; = 0.940.<br>Meaning: each extra degree adds about 0.061 to sales. Paste the points into the Labs regression box to check.'},
+ {l:7,id:'L7-1',t:'Pizza price from diameter',q:'(diameter, price): (8, 10), (10, 13), (12, 16). Fit price = m &times; diameter + b.',a:'Xbar = 10, Ybar = 13. Deviations X: &minus;2, 0, 2. Y: &minus;3, 0, 3.<br>Sxy = 6 + 0 + 6 = 12. Sxx = 4 + 0 + 4 = 8.<br>m = 12/8 = <b>1.5</b>. b = 13 &minus; 1.5(10) = <b>&minus;2</b>.<br>price = 1.5 d &minus; 2. All residuals are 0.'},
+ {l:7,id:'L7-2',t:'Inflation residuals',q:'Residual = actual &minus; predicted. Dec-17: actual 2.1, predicted 2.2. Residual?',a:'2.1 &minus; 2.2 = <b>&minus;0.1</b>.<br><span class="bad">Slide error:</span> it shows 0.0. The other 11 months check out. The 12 residuals sum to &minus;0.1, not 0, because predictions are rounded.'},
+ {l:8,id:'L8-1',t:'Accuracy, precision, recall',q:'Cat vs dog confusion matrix: TP = 6, FN = 1, FP = 2, TN = 11. Find accuracy, precision, recall, error rate.',a:'Accuracy = (6+11)/20 = <b>0.85</b>.<br>Precision = 6/(6+2) = <b>0.75</b>. Recall = 6/(6+1) = <b>0.857</b>. Error = 1 &minus; 0.85 = <b>0.15</b>.<br>F1 = 2(0.75)(0.857)/(0.75+0.857) = 0.80.<br>Note: the slide writes 6+11/20 without brackets.'},
+ {l:8,id:'L8-2',t:'KNN, K = 3',q:'Query (Maths 6, CS 8). Training: (4,3) Fail, (6,7) Pass, (7,8) Pass, (5,5) Fail, (8,8) Pass. Classify.',a:'Distances: 5.385, 1, 1, 3.162, 2.<br>Three nearest: (6,7), (7,8), (8,8). Votes Pass 3, Fail 0. Answer: <b>Pass</b>.'},
+ {l:8,id:'L8-3',t:'One-vs-rest and one-vs-one counts',q:'Three classes Green, Blue, Red. How many classifiers for OvR and OvO? What about 4 classes?',a:'3 classes: OvR = 3 (Green vs rest, Blue vs rest, Red vs rest). OvO = 3&times;2/2 = <b>3</b> (G-B, G-R, B-R), majority vote.<br>4 classes: OvR = 4, OvO = 4&times;3/2 = <b>6</b>.<br>In OvR the target class gets +1 and every other row &minus;1.'},
+ {l:8,id:'L8-4',t:'Euclidean distance',q:'Distance between (1, 4) and (5, 1).',a:'sqrt(4&sup2; + 3&sup2;) = sqrt(25) = <b>5</b>.'},
+ {l:9,id:'L9-1',t:'Logistic probability',q:'b0 = 1, b1 = 8. A candidate scores x = 60. Probability of selection?',a:'z = 1 + 8(60) = 481. p = 1/(1+e<sup>&minus;481</sup>) &asymp; <b>1.00</b>, so selected.<br><span class="bad">Slide error:</span> it says 0.44.'},
+ {l:9,id:'L9-2',t:'PlayTennis entropy and root',q:'14 days, 9 Yes and 5 No. Find Entropy(S) and pick the root.',a:'H = &minus;(9/14)log2(9/14) &minus; (5/14)log2(5/14) = 0.410 + 0.531 = <b>0.940</b>.<br>Gains: Outlook <b>0.2464</b>, Humidity 0.1516, Wind 0.0478, Temp 0.0289. Root = Outlook.<br>Overcast: all Yes. Sunny (H = 0.971): split on Humidity, High No, Normal Yes. Rain: split on Wind, Strong No, Weak Yes.'},
+ {l:10,id:'L10-1',t:'Gini of a bag',q:'A bag has 6 white and 4 red balls. Gini?',a:'0.6(0.4) + 0.4(0.6) = 0.24 + 0.24 = <b>0.48</b>. A pure bag gives 0.'},
+ {l:10,id:'L10-2',t:'Gini of the heart-disease table',q:'7 rows: 3 HD+ and 4 HD&minus;. Gini?',a:'(3/7)(4/7) + (4/7)(3/7) = 12/49 + 12/49 = <b>24/49 &asymp; 0.4898</b>.<br><span class="bad">Slide error:</span> shows 15/49 per term and 30/49 total.'},
+ {l:10,id:'L10-3',t:'Is the split worth it?',q:'Parent: 4 of class A, 1 of class B. Split into child 1 = {1 B, 1 A} and child 2 = {3 A}.',a:'Parent Gini = 2(0.8)(0.2) = <b>0.32</b>.<br>Child 1 = 2(0.5)(0.5) = 0.5. Child 2 = 0.<br>Weighted = (2/5)(0.5) + (3/5)(0) = <b>0.2</b>, below 0.32, so the split helps even though child 1 alone is worse.'},
+ {l:10,id:'L10-4',t:'Missing value',q:'Weight is the perfect split on 10 rows but row 7 has no weight. What now?',a:'Use a surrogate split. Height at 5.5 agrees with the weight split on 8 of the 9 known rows. Row 7 has height 4, so it goes to the Y = 0 branch.'},
+ {l:11,id:'L11-1',t:'K-Means on customers',q:'Age, amount: C1 (20, 500), C2 (40, 1000), C3 (30, 800), C4 (18, 300), C5 (28, 1200), C6 (35, 1400), C7 (45, 1800). K = 2, start centroids C1 and C2. Cluster fully.',
+  a:`<b>Pass 1.</b> Distances to (20,500) / (40,1000):<br>C1 0 / 500.4, C2 500.4 / 0, C3 300.17 / 200.25, C4 200.01 / 700.35, C5 700.05 / 200.36, C6 900.12 / 400.03, C7 1300.24 / 800.02.<br>K1 = {C1, C4}, centroid (19, 400). K2 = {C2, C3, C5, C6, C7}, centroid (35.6, 1240).<br><b>Pass 2.</b> C3 to K1 = 400.15, to K2 = 440.03, so C3 moves to K1.<br>K1 = {C1, C3, C4}, centroid (22.67, 533.33). K2 = {C2, C5, C6, C7}, centroid (37, 1350).<br><b>Pass 3.</b> Nobody moves. <b>Converged.</b><br><span class="bad">Slide note:</span> the slide stops after pass 1 and uses a running average for centroids. Its final answer is not converged.`},
+ {l:11,id:'L11-2',t:'K-Means on height and weight',q:'(H, W): 1 (185,72), 2 (170,56), 3 (168,60), 4 (179,68), 5 (182,72), 6 (188,77), 7 (180,71), 8 (180,70), 9 (183,84), 10 (180,88), 11 (180,67), 12 (177,76). K = 2, start at points 1 and 2.',
+  a:'Point 3: to K1 = sqrt(433) = 20.80, to K2 = sqrt(20) = 4.47, so K2.<br>Pass 1: K2 = {2, 3}, everything else K1. Centroids K1 (181.4, 74.5), K2 (169, 58).<br>Pass 2: no point changes. <b>K1 = {1,4,5,6,7,8,9,10,11,12}, K2 = {2,3}.</b><br><span class="bad">Slide error:</span> point 4 to K1 is sqrt(52) = 7.21, not 6.32.'},
+ {l:12,id:'L12-1',t:'K-Medoids (PAM), Manhattan',q:'Points x1 (2,6) x2 (3,4) x3 (3,8) x4 (4,7) x5 (6,2) x6 (6,4) x7 (7,3) x8 (7,4) x9 (8,5) x10 (7,6). K = 2, medoids (3,4) and (7,4). Then try swapping (7,4) with (7,3).',
+  a:'Assign by Manhattan distance. C1 = {(2,6), (3,4), (3,8), (4,7)} cost 3+0+4+4 = 11. C2 = {(6,2), (6,4), (7,3), (7,4), (8,5), (7,6)} cost 3+1+1+0+2+2 = 9. Total <b>20</b>.<br>After the swap the clusters are unchanged but cost = 22. S = 22 &minus; 20 = <b>2 &gt; 0</b>, so reject.<br>Final medoids (3,4) and (7,4), cost 20.<br>Note: real PAM tries every medoid and non-medoid pair (16 here). The slide tries one.'},
+ {l:13,id:'L13-1',t:'Single linkage on 1-D points',q:'Points 18, 22, 25, 27, 42, 43. Build the dendrogram with single linkage.',a:'Merges and heights: (42,43) at <b>1</b>; (25,27) at <b>2</b>; 22 joins {25,27} at <b>3</b>; 18 joins at <b>4</b>; {18,22,25,27} joins {42,43} at <b>15</b> (pair 27 and 42).<br>Cut between 4 and 15: two clusters {18,22,25,27} and {42,43}.'},
+ {l:13,id:'L13-2',t:'Divisive clustering (DIANA)',q:'Distances: ab 9, ac 3, ad 6, ae 11, bc 7, bd 5, be 10, cd 9, ce 2, de 8. Do the first split.',a:'Average distance of each point to the rest: a 7.25, b 7.75, c 5.25, d 7.00, e 7.75. Tie between b and e, the slide takes b. Splinter = {b}.<br>Test the others (own average minus distance to b): a &minus;2.33, c &minus;2.33, <b>d +2.67</b>, e &minus;3.00. Move d. Now {b,d}.<br>Test a, c, e again: all negative. Stop. Split = <b>{a,c,e}</b> and <b>{b,d}</b>. Diameters 11 and 5, so split {a,c,e} next, giving {a} and {c,e}.<br><span class="bad">Slide error:</span> it claims all are negative at the first test.'},
+ {l:14,id:'L14-1',t:'DBSCAN labels',q:'P1 (4.5,8) P2 (5,7) P3 (6,6.5) P4 (7,5) P5 (9,4) P6 (7,3) P7 (8,3.5) P8 (9,5) P9 (4,4) P10 (3,7.5) P11 (4,6) P12 (3.5,5). Use eps = 1.9, minPts = 3.',a:'Neighbour counts including self: P2 4, P7 5, P11 4, all others 3 or fewer. <b>Core: P2, P7, P11.</b><br><b>Border:</b> P1, P3 (via P2), P4, P5, P6, P8 (via P7), P10, P12 (via P11).<br><b>Noise: P9</b> (P11 is 2.00 away).<br>Clusters: A = {P1,P2,P3,P10,P11,P12}, B = {P4,P5,P6,P7,P8}. Use the DBSCAN lab to see it.<br>The slide never states eps and minPts, so this is inferred.'},
+ {l:15,id:'L15-1',t:'PCA on four points',q:'(5,10), (3,7), (10,15), (2,4). Find the covariance matrix, eigenvalues, first component and variance explained.',a:'Means 5 and 9. Centred: (0,1), (&minus;2,&minus;2), (5,6), (&minus;3,&minus;5).<br>C = [[12.667, 16.333],[16.333, 22]].<br>Trace 34.667, det 11.889. &lambda;1 = <b>34.32</b>, &lambda;2 = <b>0.346</b>.<br>PC1 direction (0.602, 0.798). Scores 0.80, &minus;2.80, 7.80, &minus;5.80.<br>Variance explained = 34.32/34.67 = <b>99%</b>.<br><span class="bad">Slide errors:</span> &lambda;2 = &minus;0.4 (impossible), and the vector (&minus;1.3256, 1) belongs to the small eigenvalue.'},
+ {l:16,id:'L16-1',t:'Silhouette by hand (practice, not on slides)',q:'A point has average distance 2 to its own cluster and 5 to the nearest other cluster. Silhouette?',a:'S = (b &minus; a)/max(a,b) = (5 &minus; 2)/5 = <b>0.6</b>. Close to 1 means well placed. Negative means probably in the wrong cluster.'},
+ {l:17,id:'L17-1',t:'Variance threshold',q:'Binary features f0, f1, f2 over 6 rows have 1, 4 and 3 ones. Threshold = 0.8(1&minus;0.8) = 0.16. Which are dropped?',a:'Variance = p(1&minus;p). f0: p = 1/6, var = 5/36 = 0.139, <b>dropped</b>. f1: p = 4/6, var = 0.222, kept. f2: p = 0.5, var = 0.25, kept.'},
+ {l:18,id:'L18-1',t:'Hard voting',q:'KNN predicts 1, decision tree predicts 0, logistic regression predicts 1. Ensemble output?',a:'Two of three votes are 1, so <b>1</b>. (The slide title says averaging but this is majority vote. Averaging is for regression.)'}
+];
+function renderProblems(){
+  const root=$('#problems');
+  const ls=[...new Set(PROB.map(p=>p.l))];
+  root.append(el('p',{class:'muted'},'Try each one on paper first, then open the answer. Red notes mark mistakes on the slides.'));
+  const fl=el('div',{class:'filters',role:'group','aria-label':'Filter problems'},'<button data-l="0" aria-pressed="true">All</button>'+ls.map(l=>`<button class="ghost" data-l="${l}" aria-pressed="false">L${l}</button>`).join(''));
+  root.append(fl);
+  const list=el('div');root.append(list);
+  PROB.forEach(p=>{
+    const d=el('details',{'data-l':p.l});
+    d.innerHTML=`<summary><span class="tag">${p.id}</span> ${p.t}</summary><div class="body"><p>${p.q}</p><details><summary>Show solution</summary><div class="body">${p.a}</div></details></div>`;
+    list.append(d);
+  });
+  fl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    fl.querySelectorAll('button').forEach(x=>{x.setAttribute('aria-pressed',x===b);x.classList.toggle('ghost',x!==b)});
+    const v=+b.dataset.l;list.querySelectorAll(':scope>details').forEach(x=>x.hidden=v&&+x.dataset.l!==v)});
+}
+
+/* ---------- labs ---------- */
+// K-Means
+const KP=[['C1',20,500],['C2',40,1000],['C3',30,800],['C4',18,300],['C5',28,1200],['C6',35,1400],['C7',45,1800]];
+let km={c:[],asg:[],prev:null,phase:'assign',it:1,done:false};
+function kmInit(){
+  const a=+$('#km-a').value,b=+$('#km-b').value;
+  km={c:[[KP[a][1],KP[a][2]],[KP[b][1],KP[b][2]]],asg:KP.map(()=>-1),prev:null,phase:'assign',it:1,done:false,dist:null};
+  $('#km-out').innerHTML='<div>Start: K1 = ('+km.c[0]+'), K2 = ('+km.c[1]+'). Press Next step to assign points.</div>';
+  $('#km-next').disabled=a===b;kmDraw();
+}
+function kmNext(){
+  if(km.done)return;const out=$('#km-out');
+  if(km.phase==='assign'){
+    km.prev=km.asg.slice();
+    km.dist=KP.map(p=>km.c.map(c=>Math.hypot(p[1]-c[0],p[2]-c[1])));
+    km.asg=km.dist.map(d=>d[0]<=d[1]?0:1);
+    const changed=km.asg.some((v,i)=>v!==km.prev[i]);
+    if(!changed){km.done=true;out.innerHTML=`<div class="good">Pass ${km.it}: no point changed cluster. Converged.</div><div>K1 = {${KP.filter((_,i)=>km.asg[i]===0).map(p=>p[0])}}, K2 = {${KP.filter((_,i)=>km.asg[i]===1).map(p=>p[0])}}</div>`;}
+    else{out.innerHTML=`<div>Pass ${km.it}, assign: each point goes to its nearer centroid. ${km.prev[0]<0?'':'Moved: '+KP.filter((_,i)=>km.prev[i]!==km.asg[i]).map(p=>p[0])}</div>`;km.phase='update';}
+  }else{
+    km.c=[0,1].map(k=>{const m=KP.filter((_,i)=>km.asg[i]===k);return m.length?[m.reduce((s,p)=>s+p[1],0)/m.length,m.reduce((s,p)=>s+p[2],0)/m.length]:km.c[k]});
+    out.innerHTML=`<div>Pass ${km.it}, update: K1 = (${f(km.c[0][0])}, ${f(km.c[0][1])}), K2 = (${f(km.c[1][0])}, ${f(km.c[1][1])})</div>`;
+    km.phase='assign';km.it++;
+  }
+  kmDraw();
+}
+function kmDraw(){
+  const W=320,H=220,L=36,B=24;const sx=a=>L+(a-10)/(50-10)*(W-L-10),sy=m=>H-B-(m-0)/(2000)*(H-B-10);
+  let s=`<line class="ax" x1="${L}" y1="${H-B}" x2="${W-6}" y2="${H-B}"/><line class="ax" x1="${L}" y1="8" x2="${L}" y2="${H-B}"/>`;
+  [20,30,40,50].forEach(a=>s+=`<text x="${sx(a)}" y="${H-8}" text-anchor="middle">${a}</text>`);
+  [0,500,1000,1500,2000].forEach(m=>s+=`<text x="${L-4}" y="${sy(m)+3}" text-anchor="end">${m}</text>`);
+  s+=`<text x="${W/2}" y="${H}" text-anchor="middle">age</text>`;
+  KP.forEach((p,i)=>{const c=km.asg[i]<0?'var(--k0)':km.asg[i]?'var(--k2)':'var(--k1)';
+    s+=`<circle cx="${sx(p[1])}" cy="${sy(p[2])}" r="5" fill="${c}"/><text x="${sx(p[1])+7}" y="${sy(p[2])+3}">${p[0]}</text>`});
+  km.c.forEach((c,k)=>{const x=sx(c[0]),y=sy(c[1]),col=k?'var(--k2)':'var(--k1)';s+=`<path d="M${x-6} ${y-6}L${x+6} ${y+6}M${x+6} ${y-6}L${x-6} ${y+6}" stroke="${col}" stroke-width="3"/>`});
+  $('#km-svg').innerHTML=s;
+  let t='<tr><th>Pt</th><th>to K1</th><th>to K2</th><th>Cluster</th></tr>';
+  KP.forEach((p,i)=>{const d=km.dist?km.dist[i]:null;const a=km.asg[i];
+    t+=`<tr><td>${p[0]} (${p[1]}, ${p[2]})</td><td>${d?f(d[0]):''}</td><td>${d?f(d[1]):''}</td><td class="${a<0?'k0':a?'k2':'k1'}">${a<0?'-':'K'+(a+1)}</td></tr>`});
+  $('#km-table').innerHTML=t;
+}
+function initKM(){
+  const opts=KP.map((p,i)=>`<option value="${i}">${p[0]} (${p[1]}, ${p[2]})</option>`).join('');
+  $('#km-a').innerHTML=opts;$('#km-b').innerHTML=opts;$('#km-b').value=1;
+  $('#km-a').onchange=$('#km-b').onchange=$('#km-reset').onclick=kmInit;$('#km-next').onclick=kmNext;kmInit();
+}
+
+// KNN
+const KNN=[[4,3,'Fail'],[6,7,'Pass'],[7,8,'Pass'],[5,5,'Fail'],[8,8,'Pass']];
+function knn(){
+  const m=+$('#knn-m').value,c=+$('#knn-c').value,k=+$('#knn-k').value;$('#knn-kv').textContent=k;
+  const r=KNN.map((p,i)=>({i:i+1,p,d:Math.hypot(p[0]-m,p[1]-c)})).sort((a,b)=>a.d-b.d);
+  let t='<tr><th>Pt</th><th>(Maths, CS)</th><th>Result</th><th>Distance</th></tr>';
+  r.forEach((x,j)=>t+=`<tr class="${j<k?'hit':''}"><td>pt${x.i}</td><td>(${x.p[0]}, ${x.p[1]})</td><td>${x.p[2]}</td><td>${f(x.d,3)}</td></tr>`);
+  $('#knn-table').innerHTML=t;
+  const near=r.slice(0,k),pass=near.filter(x=>x.p[2]==='Pass').length,fail=k-pass;
+  $('#knn-out').innerHTML=`<div>Highlighted rows are the ${k} nearest. Pass ${pass}, Fail ${fail}.</div><div class="${pass>fail?'good':pass<fail?'bad':''}">${pass===fail?'Tie: pick an odd K.':'Predicted: '+(pass>fail?'Pass':'Fail')}</div>`;
+}
+
+// DBSCAN
+const DBP=[[4.5,8],[5,7],[6,6.5],[7,5],[9,4],[7,3],[8,3.5],[9,5],[4,4],[3,7.5],[4,6],[3.5,5]];
+function dbscan(){
+  const eps=+$('#db-e').value,mp=+$('#db-m').value;$('#db-ev').textContent=eps.toFixed(2);$('#db-mv').textContent=mp;
+  const n=DBP.length,d=(i,j)=>Math.hypot(DBP[i][0]-DBP[j][0],DBP[i][1]-DBP[j][1]);
+  const nb=DBP.map((_,i)=>DBP.map((_,j)=>j).filter(j=>d(i,j)<=eps+1e-9));
+  const core=nb.map(a=>a.length>mp),cl=Array(n).fill(-1);let c=0;
+  for(let i=0;i<n;i++){if(!core[i]||cl[i]>=0)continue;const q=[i];cl[i]=c;
+    while(q.length){const u=q.pop();if(!core[u])continue;nb[u].forEach(v=>{if(cl[v]<0){cl[v]=c;q.push(v)}})}c++}
+  const sx=x=>30+(x-2.5)*48,sy=y=>240-(y-3)*40;const cols=['var(--k1)','var(--k2)','var(--k3)','var(--k0)'];
+  let s='';
+  DBP.forEach((p,i)=>{if(core[i])s+=`<circle cx="${sx(p[0])}" cy="${sy(p[1])}" r="${eps*48}" fill="${cols[Math.min(cl[i],3)]}" opacity=".08" stroke="${cols[Math.min(cl[i],3)]}" stroke-opacity=".35"/>`});
+  DBP.forEach((p,i)=>{const x=sx(p[0]),y=sy(p[1]);const col=cl[i]<0?'var(--k0)':cols[Math.min(cl[i],3)];
+    if(cl[i]<0)s+=`<path d="M${x-5} ${y-5}L${x+5} ${y+5}M${x+5} ${y-5}L${x-5} ${y+5}" stroke="${col}" stroke-width="2.5"/>`;
+    else if(core[i])s+=`<circle cx="${x}" cy="${y}" r="6" fill="${col}"/>`;
+    else s+=`<circle cx="${x}" cy="${y}" r="5.5" fill="none" stroke="${col}" stroke-width="2.5"/>`;
+    s+=`<text x="${x+8}" y="${y-6}">P${i+1}</text>`});
+  $('#db-svg').innerHTML=s;
+  const L=(a)=>a.length?a.map(i=>'P'+(i+1)).join(', '):'none';
+  const idx=[...Array(n).keys()];
+  $('#db-out').innerHTML=`<div>Core: ${L(idx.filter(i=>core[i]))}</div><div>Border: ${L(idx.filter(i=>!core[i]&&cl[i]>=0))}</div><div>Noise: ${L(idx.filter(i=>cl[i]<0))}</div><div>Clusters: ${c}</div>`;
+}
+
+// Hierarchical
+function hc(){
+  const lk=$('#hc-l').value;let C=[18,22,25,27,42,43].map(x=>[x]);const out=[];
+  const dist=(A,B)=>{const ds=[];A.forEach(a=>B.forEach(b=>ds.push(Math.abs(a-b))));return lk==='single'?Math.min(...ds):lk==='complete'?Math.max(...ds):ds.reduce((s,x)=>s+x,0)/ds.length};
+  let step=1;
+  while(C.length>1){let best=[0,1,Infinity];
+    for(let i=0;i<C.length;i++)for(let j=i+1;j<C.length;j++){const v=dist(C[i],C[j]);if(v<best[2])best=[i,j,v]}
+    const[A,B]=[C[best[0]],C[best[1]]];out.push(`<div>Step ${step++}: merge {${A}} and {${B}} at height ${f(best[2])}</div>`);
+    C=C.filter((_,i)=>i!==best[0]&&i!==best[1]);C.push(A.concat(B));}
+  out.push('<div class="muted">Single linkage chains clusters together. Complete linkage prefers compact ones.</div>');
+  $('#hc-out').innerHTML=out.join('');
+}
+
+// Entropy
+function H(a,b){const n=a+b;if(!n)return 0;return -(a/n)*log2(a/n)-(b/n)*log2(b/n)}
+function G(a,b){const n=a+b;if(!n)return 0;const p=a/n;return 2*p*(1-p)}
+function ent(){
+  const v=id=>Math.max(0,+$('#'+id).value||0);
+  const P=[v('e-p1'),v('e-p0')],ch=[['A','a'],['B','b'],['C','c']].map(([n,k])=>[n,v('e-'+k+'1'),v('e-'+k+'0')]);
+  const N=P[0]+P[1],used=ch.filter(c=>c[1]+c[2]>0),cn=used.reduce((s,c)=>s+c[1]+c[2],0);
+  let wh=0,wg=0;used.forEach(c=>{const m=c[1]+c[2];wh+=m/cn*H(c[1],c[2]);wg+=m/cn*G(c[1],c[2])});
+  let h=`<div>Parent: entropy ${f(H(P[0],P[1]),4)}, Gini ${f(G(P[0],P[1]),4)}</div>`;
+  used.forEach(c=>h+=`<div>Child ${c[0]}: entropy ${f(H(c[1],c[2]),4)}, Gini ${f(G(c[1],c[2]),4)}</div>`);
+  h+=`<div>Weighted child entropy ${f(wh,4)}. <b>Information gain = ${f(H(P[0],P[1])-wh,4)}</b></div><div>Weighted child Gini ${f(wg,4)}. Gini drop = ${f(G(P[0],P[1])-wg,4)}</div>`;
+  if(cn!==N)h+=`<div class="bad">Children total ${cn} but parent has ${N}. Make them match.</div>`;
+  $('#ent-out').innerHTML=h;
+}
+
+// Confusion matrix
+function cm(){
+  const v=id=>Math.max(0,+$('#'+id).value||0),tp=v('c-tp'),fn=v('c-fn'),fp=v('c-fp'),tn=v('c-tn'),n=tp+fn+fp+tn;
+  const P=tp/(tp+fp),R=tp/(tp+fn);
+  $('#cm-out').innerHTML=`<div>Total ${n}</div><div>Accuracy ${f((tp+tn)/n,4)}   Error ${f((fp+fn)/n,4)}</div><div>Precision ${f(P,4)}   Recall ${f(R,4)}</div><div>F1 ${f(2*P*R/(P+R),4)}</div>`;
+}
+
+// Regression
+function reg(){
+  const pts=$('#r-data').value.split('\n').map(l=>l.split(/[,\s]+/).map(Number)).filter(a=>a.length>=2&&a.every(Number.isFinite));
+  const n=pts.length;if(n<2){$('#reg-out').textContent='Enter at least two points.';return}
+  const mx=pts.reduce((s,p)=>s+p[0],0)/n,my=pts.reduce((s,p)=>s+p[1],0)/n;
+  const sxy=pts.reduce((s,p)=>s+(p[0]-mx)*(p[1]-my),0),sxx=pts.reduce((s,p)=>s+(p[0]-mx)**2,0),syy=pts.reduce((s,p)=>s+(p[1]-my)**2,0);
+  if(!sxx){$('#reg-out').textContent='All x values are equal, so there is no slope.';return}
+  const b=sxy/sxx,a=my-b*mx,sse=pts.reduce((s,p)=>s+(p[1]-a-b*p[0])**2,0),x=+$('#r-x').value;
+  $('#reg-out').innerHTML=`<div>n ${n}, Xbar ${f(mx,4)}, Ybar ${f(my,4)}</div><div>Sxy ${f(sxy,4)}, Sxx ${f(sxx,4)}</div><div><b>slope ${f(b,5)}, intercept ${f(a,4)}</b></div><div>SSE ${f(sse,4)}   R2 ${syy?f(1-sse/syy,4):'n/a'}</div><div>Prediction at x = ${x}: ${f(a+b*x,4)}</div>`;
+}
+
+// PCA
+function pca(){
+  const pts=$('#p-data').value.split('\n').map(l=>l.split(/[,\s]+/).map(Number)).filter(a=>a.length>=2&&a.every(Number.isFinite));
+  const n=pts.length;if(n<3){$('#pca-out').textContent='Enter at least three points.';return}
+  const m1=pts.reduce((s,p)=>s+p[0],0)/n,m2=pts.reduce((s,p)=>s+p[1],0)/n;
+  const a=pts.reduce((s,p)=>s+(p[0]-m1)**2,0)/(n-1),d=pts.reduce((s,p)=>s+(p[1]-m2)**2,0)/(n-1),b=pts.reduce((s,p)=>s+(p[0]-m1)*(p[1]-m2),0)/(n-1);
+  const tr=a+d,det=a*d-b*b,disc=Math.sqrt(Math.max(0,tr*tr/4-det)),l1=tr/2+disc,l2=tr/2-disc;
+  let u=Math.abs(b)>1e-12?[l1-d,b]:(a>=d?[1,0]:[0,1]);const nu=Math.hypot(...u);u=u.map(x=>x/nu);if(u[0]<0||(u[0]===0&&u[1]<0))u=u.map(x=>-x);
+  const sc=pts.map(p=>(p[0]-m1)*u[0]+(p[1]-m2)*u[1]);
+  $('#pca-out').innerHTML=`<div>Means (${f(m1,3)}, ${f(m2,3)})</div><div>Covariance [[${f(a,3)}, ${f(b,3)}], [${f(b,3)}, ${f(d,3)}]]</div><div><b>lambda1 ${f(l1,3)}, lambda2 ${f(l2,3)}</b></div><div>PC1 direction (${f(u[0],3)}, ${f(u[1],3)})</div><div>PC1 scores: ${sc.map(x=>f(x,2)).join(', ')}</div><div>Variance explained by PC1: <b>${f(100*l1/(l1+l2),1)}%</b></div>`;
+}
+
+/* ---------- quiz ---------- */
+const QZ=[
+ ['Which method needs the number of clusters in advance?',['DBSCAN','K-Means','Single-linkage hierarchical'],1,'K-Means needs K. DBSCAN and hierarchical do not.'],
+ ['A K-Means centroid is always...',['an actual data point','the mean of the cluster members','the median'],1,'K-Medoids uses actual data points. K-Means uses means.'],
+ ['Why is K-Medoids less sensitive to outliers?',['It uses real points as centres','It uses Euclidean distance','It needs no K'],0,'A mean is dragged toward an outlier. A medoid is a real, central point.'],
+ ['Entropy of a node with 5 yes and 5 no:',['0','0.5','1'],2,'-0.5 log2 0.5 twice = 1. That is the two-class maximum.'],
+ ['Gini of a node with 5 yes and 5 no:',['0','0.5','1'],1,'2(0.5)(0.5) = 0.5. That is the two-class maximum for Gini.'],
+ ['ID3 picks the attribute with the...',['lowest information gain','highest information gain','most values'],1,'Highest gain means the biggest drop in entropy.'],
+ ['PlayTennis root node is...',['Outlook','Humidity','Wind'],0,'Gain(Outlook) = 0.2464 is the highest.'],
+ ['In DBSCAN a border point is...',['a point with many neighbours','within eps of a core point but not core itself','an outlier'],1,'Border points belong to a cluster but are not dense enough to be core.'],
+ ['Which DBSCAN weakness is real?',['It needs K','It copes badly with clusters of very different density','It cannot find outliers'],1,'One eps cannot fit both dense and sparse clusters.'],
+ ['Single linkage distance between clusters is the...',['smallest cross distance','largest cross distance','distance between centroids'],0,'Complete linkage uses the largest.'],
+ ['A dendrogram merge height shows...',['cluster size','distance between the merged clusters','number of iterations'],1,'Cutting at a height gives a number of clusters.'],
+ ['PCA picks directions that...',['maximise variance','maximise class separation','minimise the number of points'],0,'LDA maximises class separation. PCA is unsupervised.'],
+ ['A covariance matrix eigenvalue of -0.4 means...',['a minor component','a calculation mistake','the data is noisy'],1,'Covariance matrices are positive semi-definite, so eigenvalues are never negative.'],
+ ['Better clustering has a...',['higher Davies-Bouldin and higher Dunn','lower Davies-Bouldin and higher Dunn','lower Dunn and higher silhouette'],1,'DB: lower is better. Dunn: higher is better. Silhouette: higher is better.'],
+ ['Silhouette S(i) is...',['(a - b)/max(a,b)','(b - a)/max(a,b)','a/b'],1,'a is within-cluster distance, b is distance to the nearest other cluster.'],
+ ['Which index is external?',['Silhouette','Davies-Bouldin','Rand index'],2,'Rand compares to ground-truth labels.'],
+ ['Which feature selection family trains the model for every candidate subset?',['Filter','Wrapper','Embedded'],1,'Wrappers are accurate and slow.'],
+ ['Lasso is a(n)...',['filter method','wrapper method','embedded method'],2,'L1 shrinks some coefficients to zero during training.'],
+ ['Branch and bound finds the optimal subset only if J is...',['monotone','convex','random'],0,'Adding features must never lower J.'],
+ ['Bagging mainly reduces...',['bias','variance','dimensionality'],1,'Averaging many models on bootstrap samples stabilises predictions.'],
+ ['Boosting builds models...',['independently in parallel','in series, each fixing the previous errors','by averaging features'],1,'Weak learners in sequence become a strong learner.'],
+ ['In stacking, the level-1 model is trained on...',['raw features only','level-0 predictions','random labels'],1,'It learns how to combine the base models.'],
+ ['For N = 5 classes, one-vs-one needs how many classifiers?',['5','10','20'],1,'5 x 4 / 2 = 10.'],
+ ['Precision answers...',['Of everything I called positive, how much was right?','Of all real positives, how many did I find?','How many were right overall?'],0,'The second one is recall.'],
+ ['SVM support vectors are...',['all training points','points closest to the boundary','misclassified points only'],1,'They fix the position of the margin.'],
+ ['In KNN, K = 1 tends to...',['be noisy','underfit','need training'],0,'One neighbour follows every noisy point. KNN has no training phase.'],
+ ['Logistic regression with z = 481 gives p of about...',['0.44','1.00','0.50'],1,'The sigmoid of a large positive number is about 1.']
+];
+let qi=0,qs=0,qa=false;
+function renderQuiz(){
+  const b=$('#qz-body');$('#qz-score').textContent=`Score ${qs} / ${qi}`;
+  if(qi>=QZ.length){b.innerHTML=`<p><b>Finished: ${qs} of ${QZ.length}.</b> ${qs>=QZ.length*0.85?'Solid.':'Open the Concepts tab for what you missed and go again.'}</p>`;const r=el('button',{},'Restart');r.onclick=()=>{qi=0;qs=0;renderQuiz()};b.append(r);return}
+  const q=QZ[qi];qa=false;
+  b.innerHTML=`<p class="muted mono">Question ${qi+1} of ${QZ.length}</p><h3>${q[0]}</h3>`;
+  q[1].forEach((o,i)=>{const x=el('button',{class:'opt'},o);x.onclick=()=>{
+    if(qa)return;qa=true;const ok=i===q[2];if(ok)qs++;
+    b.querySelectorAll('.opt').forEach((y,j)=>{y.disabled=true;if(j===q[2])y.classList.add('right');else if(j===i)y.classList.add('wrong')});
+    b.append(el('p',{class:ok?'good':'bad'},(ok?'Correct. ':'Not quite. ')+q[3]));
+    const nx=el('button',{},qi+1<QZ.length?'Next':'See score');nx.onclick=()=>{qi++;renderQuiz()};b.append(nx);$('#qz-score').textContent=`Score ${qs} / ${qi+1}`};b.append(x)});
+}
+
+/* ---------- slide errors ---------- */
+const TRAPS=[
+ ['L5 s16','Prediction at X = 10 is shown as 45. It is 80 (45 is X = 5).'],
+ ['L7 s8','Slope is written as theta1 and theta2 on the same slide. It is theta1.'],
+ ['L7 s13','Dec-17 residual shown as 0.0. It is 2.1 - 2.2 = -0.1.'],
+ ['L8 s16','"Accuracy = 6+11/20" needs brackets: (6+11)/20 = 85%.'],
+ ['L9 s15','Probability for z = 481 shown as 0.44. It is about 1.00, so the candidate is selected.'],
+ ['L9 s12','Threshold axis labelled 1.5. It should be 0.5.'],
+ ['L9 s31','Rain blocks are labelled Entropy(S_Sunny). Values are correct for Rain.'],
+ ['L10 s16-17','Gini of 3 vs 4 shown as 30/49. It is 24/49 = 0.4898.'],
+ ['L10 s12','Multi-class Gini total 0.84 cannot be checked: the intermediate types are not shown.'],
+ ['L11','Customer example stops after one pass and uses running averages. The converged answer is K1 = {C1,C3,C4}, K2 = {C2,C5,C6,C7}. Also: (800-1600) should be (800-1000), and "c2 will go to K2" should say C6.'],
+ ['L11','Height and weight example: point 4 to K1 is sqrt(52) = 7.21, not 6.32.'],
+ ['L12','The final medoid is drawn as (8,4) in one place. The working says (3,4). The example tests one swap only, where real PAM tests all pairs.'],
+ ['L13','DIANA step 2 says all values are negative. Point d gives +2.667 and moves to the splinter group. The slide ends before finishing the split.'],
+ ['L14','eps and minPts are never stated. The answer table column has no header and labels border points as Noise in its first column. L14 s2 is a copy of an L13 slide.'],
+ ['L15','Eigenvalue -0.4 is impossible. The right one is +0.346. The first-component vector (-1.3256, 1) belongs to the small eigenvalue. Projection skips centring and rounds 3.37 to 3.3 and 1.74 to 1.8.'],
+ ['L17','Beam-search values and the optimal-subset example on slide 28 could not be read reliably. Check them against the slide yourself.'],
+ ['L18','Voting slide is titled Averaging but shows majority vote. "Blending and and Stacked Generalization" is a typo.'],
+ ['L4','"Exlcusive" typo. "No Training Data Set" under MODEL TRAINING is a wording slip. Repeated random K-Means starts test stability, not cross-validation.']
+];
+function renderTraps(){const r=$('#trap-list');TRAPS.forEach(t=>r.append(el('div',{class:'card trap'},`<span class="tag">${t[0]}</span> ${t[1]}`)))}
+
+/* ---------- tabs ---------- */
+function route(){
+  const ids=['plan','concepts','problems','lab','quiz','traps'];let h=(location.hash||'#plan').slice(1);if(!ids.includes(h))h='plan';
+  ids.forEach(i=>$('#'+i).classList.toggle('on',i===h));
+  document.querySelectorAll('#tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+h)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+}
+window.addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});
+
+renderPlan();renderConcepts();renderProblems();renderQuiz();renderTraps();initKM();knn();dbscan();hc();ent();cm();reg();pca();route();
+['knn-m','knn-c','knn-k'].forEach(i=>$('#'+i).addEventListener('input',knn));
+['db-e','db-m'].forEach(i=>$('#'+i).addEventListener('input',dbscan));
+$('#hc-l').addEventListener('change',hc);
+['e-p1','e-p0','e-a1','e-a0','e-b1','e-b0','e-c1','e-c0'].forEach(i=>$('#'+i).addEventListener('input',ent));
+['c-tp','c-fn','c-fp','c-tn'].forEach(i=>$('#'+i).addEventListener('input',cm));
+['r-data','r-x'].forEach(i=>$('#'+i).addEventListener('input',reg));
+$('#p-data').addEventListener('input',pca);
+</script>
